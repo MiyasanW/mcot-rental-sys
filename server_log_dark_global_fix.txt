@@ -1,2 +1,0 @@
-Watching for file changes with StatReloader
-[19/Jan/2026 10:12:24] "GET /rentals/inventory/ HTTP/1.1" 200 66916

@@ -60,6 +60,12 @@ def equipment_catalog(request):
     start_date = request.GET.get('start_date')
     end_date = request.GET.get('end_date')
     
+    # Default to Today if no date selected
+    if not start_date or not end_date:
+         today = timezone.localtime().date()
+         start_date = today.strftime("%Y-%m-%d")
+         end_date = today.strftime("%Y-%m-%d")
+    
     # Validation Date
     search_start_date = None
     search_end_date = None
@@ -70,10 +76,8 @@ def equipment_catalog(request):
             
             # Parse Date (Assuming format YYYY-MM-DD from HTML5 input)
             search_start_date = datetime.strptime(start_date, "%Y-%m-%d")
-            search_end_date = datetime.strptime(end_date, "%Y-%m-%d")
-            
-            # Adjust end date to cover the full day (if needed) or assuming user inputs inclusive range
-            # For simplicity, let's assume end_date is inclusive 23:59:59 or handle as date object comparison
+            # Set end_date to end of the day (23:59:59)
+            search_end_date = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
             
             # Calculate Remaining for EACH product in the list
             from rentals.services.availability import AvailabilityService
@@ -123,7 +127,8 @@ def product_detail(request, product_id):
             from django.db.models import Sum
             
             search_start_date = datetime.strptime(start_date, "%Y-%m-%d")
-            search_end_date = datetime.strptime(end_date, "%Y-%m-%d")
+            # Set end_date to end of the day (23:59:59)
+            search_end_date = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
             
             # Check overlap via Service
             from rentals.services.availability import AvailabilityService

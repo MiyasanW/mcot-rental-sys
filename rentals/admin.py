@@ -42,10 +42,10 @@ class StaffAdmin(ModelAdmin, SimpleHistoryAdmin):
         # แสดงสถานะด้วยสี (Unfold รองรับ HTML/Tailwind)
         if obj.is_active:
             return format_html(
-                '<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold">✓ ใช้งาน</span>'
+                '<span class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 px-2 py-1 rounded text-xs font-bold">✓ ใช้งาน</span>'
             )
         return format_html(
-            '<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold">✗ ไม่ใช้งาน</span>'
+            '<span class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 px-2 py-1 rounded text-xs font-bold">✗ ไม่ใช้งาน</span>'
         )
     is_active_display.short_description = 'สถานะ'
 
@@ -58,13 +58,13 @@ class StaffAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -144,7 +144,7 @@ class ProductAdmin(ModelAdmin, SimpleHistoryAdmin):
     
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
     
@@ -211,7 +211,7 @@ class PackageAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -235,9 +235,9 @@ class EquipmentAdmin(ModelAdmin, SimpleHistoryAdmin):
     
     def status_display(self, obj):
         colors = {
-            'available': 'bg-green-100 text-green-800',
-            'maintenance': 'bg-orange-100 text-orange-800',
-            'lost': 'bg-red-100 text-red-800',
+            'available': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+            'maintenance': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+            'lost': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
         }
         labels = {
             'available': 'พร้อมใช้งาน',
@@ -261,7 +261,7 @@ class EquipmentAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -299,7 +299,7 @@ class StudioAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -400,35 +400,36 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         return mark_safe(f'<div class="bg-red-100 text-red-800 p-4 rounded-lg mb-4"><h3 class="font-bold">⚠️ พบปัญหา (Issues Found)</h3><ul>{"".join([f"<li>{i}</li>" for i in issues])}</ul></div>')
     issue_alert.short_description = "⚠️ การแจ้งเตือน"
 
-    # Fieldsets with Unfold-friendly styling (No hardcoded styles)
+    # Fieldsets with Unfold-friendly styling (Command Center Layout)
     fieldsets = (
-        ('📝 ข้อมูลและการจอง (Summary)', {
+        ('📊 ภาพรวม (Overview)', {
             'fields': (
                 'status_progress', # Progress Bar Headline
                 'quick_actions',   # Action Buttons Headline
-                'issue_alert',
+                'booking_summary', # The Premium Dashboard Card
+                ('status', 'payment_slip'), # Quick Status & Payment Upload
+                'payment_slip_preview', # Preview (Read-only)
+                'issue_alert', # Problem Alert
+            ),
+            'classes': ('tab',), # Tab 1
+        }),
+        ('✏️ แก้ไขข้อมูล (Edit Info)', {
+            'fields': (
                 ('customer_name', 'created_by'),
                 ('customer_phone', 'customer_email'),
                 'customer_address',
-                'status',
                 ('start_time', 'end_time'),
-                'booking_summary', # Moved here as requested
             ),
-            'description': 'สรุปข้อมูลลูกค้า ช่วงเวลา และรายการที่จอง',
-            'classes': ('tab',), # Tab 1
+             'description': 'แก้ไขข้อมูลลูกค้าและช่วงเวลาการจอง',
+            'classes': ('tab',), # Tab 2
         }),
         ('📦 จัดของ/ระบุ Serial (Fulfillment)', {
             'fields': ('equipment', 'studios', 'staff'),
             'description': '⚠️ เลือก Serial Number ของอุปกรณ์ที่จะให้ลูกค้าที่นี่',
-            'classes': ('tab',), # Tab 2
-        }),
-        ('💰 การเงิน (Payment)', {
-            'fields': ('payment_slip', 'payment_slip_preview'),
-            'description': "ตรวจสอบหลักฐานการโอนเงิน",
             'classes': ('tab',), # Tab 3
         }),
         ('⚙️ ระบบ (System)', {
-            'fields': ('created_at', 'updated_at'),
+            'fields': ('created_at', 'updated_at'), # Full payment slip upload here
             'classes': ('tab',), # Tab 4
         }),
     )
@@ -905,7 +906,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -965,10 +966,10 @@ class NotificationAdmin(ModelAdmin):
 
     def notification_type_display(self, obj):
         colors = {
-            'info': 'bg-blue-100 text-blue-800',
-            'success': 'bg-green-100 text-green-800',
-            'warning': 'bg-yellow-100 text-yellow-800',
-            'error': 'bg-red-100 text-red-800',
+            'info': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+            'success': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+            'warning': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+            'error': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
         }
         labels = {
             'info': 'ℹ️ ข้อมูล',
@@ -992,7 +993,7 @@ class NotificationAdmin(ModelAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 @admin.register(IssueReport)
@@ -1050,7 +1051,7 @@ class IssueReportAdmin(SimpleHistoryAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
 
@@ -1114,8 +1115,8 @@ class UserAdmin(BaseUserAdmin):
 
     def is_active_display(self, obj):
         if obj.is_active:
-            return format_html('<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold">ใช้งาน</span>')
-        return format_html('<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold">ระงับ</span>')
+            return format_html('<span class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 px-2 py-1 rounded text-xs font-bold">ใช้งาน</span>')
+        return format_html('<span class="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 px-2 py-1 rounded text-xs font-bold">ระงับ</span>')
     is_active_display.short_description = "สถานะ"
 
     def edit_button(self, obj):
@@ -1169,7 +1170,7 @@ class UserAdmin(BaseUserAdmin):
 
     class Media:
         css = {
-            "all": ("rentals/css/admin_theme_v100.css",)
+            "all": ("rentals/css/admin_theme_v101.css",)
         }
 
     def save_model(self, request, obj, form, change):

@@ -1,2 +1,0 @@
-Watching for file changes with StatReloader
-[16/Jan/2026 16:25:32] "GET /admin/ HTTP/1.1" 200 56558

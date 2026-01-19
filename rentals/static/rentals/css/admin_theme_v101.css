@@ -254,3 +254,43 @@ div[class*="bottom-0"],
     background-color: #0f172a !important;
     color: #f8fafc !important;
 }
+/* ==========================================================================
+   7. BADGE COLOR FIXES FOR DARK MODE (Accessibility)
+   ========================================================================== */
+/* Force readable contrast for status badges in Dark Mode */
+
+/* Green (Success/Active) */
+:is(.dark) .bg-green-100 { 
+    background-color: #064e3b !important; /* Green 900 */
+    color: #d1fae5 !important; /* Green 100 */
+}
+
+/* Red (Error/Inactive) */
+:is(.dark) .bg-red-100 { 
+    background-color: #7f1d1d !important; /* Red 900 */
+    color: #fee2e2 !important; /* Red 100 */
+}
+
+/* Blue (Info/Primary) */
+:is(.dark) .bg-blue-100 { 
+    background-color: #1e3a8a !important; /* Blue 900 */
+    color: #dbeafe !important; /* Blue 100 */
+}
+
+/* Yellow (Warning) */
+:is(.dark) .bg-yellow-100 { 
+    background-color: #713f12 !important; /* Yellow 900 */
+    color: #fef3c7 !important; /* Yellow 100 */
+}
+
+/* Orange (Pending/Maintenance) */
+:is(.dark) .bg-orange-100 { 
+    background-color: #7c2d12 !important; /* Orange 900 */
+    color: #ffedd5 !important; /* Orange 100 */
+}
+
+/* Gray (Draft/Inactive) */
+:is(.dark) .bg-gray-100 { 
+    background-color: #3f3f46 !important; /* Zinc 700 */
+    color: #e4e4e7 !important; /* Zinc 200 */
+}

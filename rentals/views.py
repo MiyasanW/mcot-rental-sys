@@ -434,6 +434,8 @@ def mark_all_notifications_read(request):
 
 @staff_member_required
 def inventory_dashboard(request):
+    from django.db.models import Q, Sum # Import necessary modules locally
+
     # 1. Determine Selected Date
     date_str = request.GET.get('date')
     if date_str:
@@ -448,7 +450,25 @@ def inventory_dashboard(request):
     target_start = timezone.make_aware(datetime.combine(target_date, datetime.min.time()))
     target_end = timezone.make_aware(datetime.combine(target_date, datetime.max.time()))
 
+    # Base Query
     products = Product.objects.filter(is_active=True).order_by('category', 'name')
+
+    # Get Categories for Dropdown (before filtering)
+    categories = Product.objects.filter(is_active=True).values_list('category', flat=True).distinct().order_by('category')
+
+    # 2. Search & Filter
+    search_query = request.GET.get('q', '').strip()
+    category_filter = request.GET.get('category', '').strip()
+
+    if search_query:
+        products = products.filter(
+            Q(name__icontains=search_query) | 
+            Q(category__icontains=search_query)
+        )
+    
+    if category_filter:
+        products = products.filter(category=category_filter)
+
     inventory_data = []
 
     for product in products:
@@ -531,6 +551,9 @@ def inventory_dashboard(request):
         'inventory': inventory_data,
         'title': 'Inventory Dashboard',
         'selected_date': target_date.strftime('%Y-%m-%d'),
-        'pretty_date': target_date.strftime('%d %B %Y')
+        'pretty_date': target_date.strftime('%d %B %Y'),
+        'search_query': search_query,
+        'category_filter': category_filter,
+        'categories': categories,
     })
 

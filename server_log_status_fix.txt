@@ -1,4 +1,0 @@
-Watching for file changes with StatReloader
-[19/Jan/2026 09:53:10] "GET /rentals/inventory/ HTTP/1.1" 200 64104
-[19/Jan/2026 09:56:02] "GET /rentals/inventory/ HTTP/1.1" 200 64127
-[19/Jan/2026 09:56:38] "GET /rentals/inventory/ HTTP/1.1" 200 64127

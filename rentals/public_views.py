@@ -160,6 +160,124 @@ def studios(request):
         'studios': studios
     })
 
+def studio_detail(request, studio_id):
+    """
+    หน้ารายละเอียดสตูดิโอ (Studio Detail)
+    """
+    studio = get_object_or_404(Studio, id=studio_id)
+    
+    # --- Availability Logic ---
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    is_available = True
+    
+    if start_date and end_date:
+        try:
+            from datetime import datetime
+            s_date = datetime.strptime(start_date, "%Y-%m-%d")
+            # Set end_date to end of the day (23:59:59)
+            e_date = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            
+            # Check overlap logic
+            # Excluding 'draft', 'completed', 'problem' from blocking availability? 
+            # Or strict check? Usually 'quotation_sent' + locks slot.
+            conflict = Booking.objects.filter(
+                studios=studio,
+                status__in=['quotation_sent', 'pending_deposit', 'approved', 'active'],
+                start_time__lte=e_date,
+                end_time__gte=s_date
+            ).exists()
+            
+            if conflict:
+                is_available = False
+                
+        except ValueError:
+            pass
+            
+    return render(request, 'rentals/public/studio_detail.html', {
+        'studio': studio,
+        'start_date': start_date,
+        'end_date': end_date,
+        'is_available': is_available
+    })
+
+def studio_booking(request, studio_id):
+    """
+    หน้าจองสตูดิโอ (Direct Booking Form)
+    """
+    studio = get_object_or_404(Studio, id=studio_id)
+    
+    if request.method == 'POST':
+        customer_name = request.POST.get('customer_name')
+        customer_phone = request.POST.get('customer_phone')
+        customer_email = request.POST.get('customer_email')
+        start_date = request.POST.get('start_date')
+        end_date = request.POST.get('end_date')
+        
+        try:
+            from datetime import datetime
+            # Default times: 09:00 - 18:00 (Standard Studio Time)
+            # In real system, might allow time selection
+            s_dt = datetime.strptime(f"{start_date} 09:00", "%Y-%m-%d %H:%M")
+            e_dt = datetime.strptime(f"{end_date} 18:00", "%Y-%m-%d %H:%M")
+            
+            # Create Booking
+            booking = Booking.objects.create(
+                customer_name=customer_name,
+                customer_phone=customer_phone,
+                customer_email=customer_email,
+                start_time=s_dt,
+                end_time=e_dt,
+                status='draft',
+                created_by=request.user if request.user.is_authenticated else None
+            )
+            booking.studios.add(studio)
+            
+            # Notification logic (Optional but good)
+            # send_line_notify(...)
+            
+            return render(request, 'rentals/public/booking_success.html', {'booking': booking})
+            
+        except ValueError as e:
+            return render(request, 'rentals/public/studio_booking.html', {
+                'studio': studio, 
+                'error': "ข้อมูลวันที่ไม่ถูกต้อง กรุณาลองใหม่",
+                'start_date': start_date,
+                'end_date': end_date
+            })
+            
+    # GET Request
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    context = {
+        'studio': studio,
+        'start_date': start_date,
+        'end_date': end_date,
+        'duration_days': 1
+    }
+    
+    # Calculate Duration
+    if start_date and end_date:
+        try:
+            from datetime import datetime
+            s = datetime.strptime(start_date, "%Y-%m-%d")
+            e = datetime.strptime(end_date, "%Y-%m-%d")
+            delta = e - s
+            context['duration_days'] = max(1, delta.days + 1)
+        except ValueError:
+            pass
+
+    # Pre-fill user data
+    if request.user.is_authenticated:
+        context['initial_name'] = f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username
+        context['initial_email'] = request.user.email
+        if hasattr(request.user, 'profile'):
+            context['initial_phone'] = request.user.profile.phone
+
+    return render(request, 'rentals/public/studio_booking.html', context)
+
 def packages(request):
     """
     หน้าแสดงแพ็คเกจราคา (Packages)

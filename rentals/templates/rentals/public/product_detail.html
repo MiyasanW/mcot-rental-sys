@@ -32,7 +32,7 @@
             </div>
 
             <!-- Product Details -->
-            <div class="col-lg-5">
+            <div class="col-lg-5" id="product-content">
                 <div class="d-flex flex-column h-100">
                     <div class="mb-auto">
                         <div class="mb-3">
@@ -40,17 +40,20 @@
 
                             {% if product.is_active and product.calculated_remaining > 0 %}
                             {% if start_date and end_date %}
-                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 ms-2">
-                                <i class="fas fa-check-circle me-1"></i>ว่าง {{ product.calculated_remaining }} ชิ้น
-                                (ในช่วงที่เลือก)
+                            <span id="availability-badge"
+                                class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 ms-2 border border-success"
+                                data-status="available" data-qty="{{ product.calculated_remaining }}">
+                                <i class="fas fa-check-circle me-1"></i>ว่าง <strong>{{ product.calculated_remaining|add:"0" }}</strong> ชิ้น (ในช่วงที่เลือก)
                             </span>
                             {% else %}
-                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 ms-2">
-                                <i class="fas fa-box me-1"></i>มีทั้งหมด {{ product.calculated_remaining }} ชิ้น
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 ms-2 border border-primary">
+                                <i class="fas fa-box me-1"></i>มีทั้งหมด <strong>{{ product.calculated_remaining|add:"0" }}</strong> ชิ้น
                             </span>
                             {% endif %}
                             {% else %}
-                            <span class="badge bg-secondary rounded-pill px-3 py-2 ms-2">สินค้าหมด</span>
+                            <span id="availability-badge" class="badge bg-secondary rounded-pill px-3 py-2 ms-2"
+                                data-status="unavailable">สินค้าหมด</span>
                             {% endif %}
                         </div>
 
@@ -64,7 +67,7 @@
                         <!-- Date Selection Form (New) -->
                         <div class="card border-0 bg-light p-3 rounded-4 mb-4">
                             <h6 class="fw-bold mb-2 small text-uppercase text-muted">ช่วงเวลาที่ต้องการเช่า</h6>
-                            <form action="" method="GET" class="row g-2">
+                            <form action="" method="GET" class="row g-2" onsubmit="handleProductCheck(event)">
                                 <div class="col-6">
                                     <input type="date" name="start_date" class="form-control form-control-sm border-0"
                                         value="{{ start_date }}" required>
@@ -101,7 +104,7 @@
                                 <div class="row g-3 align-items-end">
                                     <div class="col-5">
                                         <label for="quantity"
-                                            class="form-label fw-bold small text-uppercase text-muted">จำนวน</label>
+                                            class="form-label fw-bold small text-uppercase text-muted">จำนวน (ว่าง {{ product.calculated_remaining }})</label>
                                         <div class="input-group">
                                             <button class="btn btn-outline-secondary" type="button"
                                                 onclick="decrement()">-</button>
@@ -176,6 +179,23 @@
     </div>
 </div>
 
+<!-- Availability Modal -->
+<div class="modal fade" id="availabilityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-body text-center p-5">
+                <div class="mb-4" id="modalIcon">
+                    <!-- Icon will be injected here -->
+                </div>
+                <h4 class="fw-bold mb-3" id="modalTitle">สถานะสินค้า</h4>
+                <p class="text-muted mb-4" id="modalMessage">กำลังตรวจสอบ...</p>
+                <button type="button" class="btn btn-primary rounded-pill px-5 py-2 fw-bold"
+                    data-bs-dismiss="modal">ตกลง</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     function increment() {
         const input = document.getElementById('quantity');
@@ -187,6 +207,80 @@
         const input = document.getElementById('quantity');
         if (input.value > 1) {
             input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    // AJAX Check for Product Detail
+    async function handleProductCheck(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+
+        const originalText = '<i class="fas fa-sync-alt me-1"></i> เช็คสถานะว่าง';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบ...';
+
+        try {
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            const fetchUrl = `${window.location.pathname}?${params.toString()}`;
+
+            const [response] = await Promise.all([
+                fetch(fetchUrl),
+                new Promise(resolve => setTimeout(resolve, 800))
+            ]);
+
+            if (!response.ok) throw new Error('Network response was not ok');
+            const html = await response.text();
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newContent = doc.getElementById('product-content');
+            const currentContainer = document.getElementById('product-content');
+
+            // Extract availability info from new content
+            // We look for the badge #availability-badge in the NEW content
+            let modalTitle = 'ไม่สามารถตรวจสอบได้';
+            let modalMessage = 'เกิดข้อผิดพลาด';
+            let modalIcon = '<i class="fas fa-exclamation-circle fa-4x text-warning"></i>';
+
+            const newBadge = doc.querySelector('#availability-badge');
+            if (newBadge) {
+                const status = newBadge.getAttribute('data-status');
+                const qty = newBadge.getAttribute('data-qty');
+
+                if (status === 'available') {
+                    modalTitle = 'สินค้าว่าง!';
+                    modalMessage = `มีสินค้าว่างจำนวน <strong>${qty}</strong> ชิ้น ในช่วงเวลาที่คุณเลือก`;
+                    modalIcon = '<i class="fas fa-check-circle fa-4x text-success mb-3"></i>';
+                } else {
+                    modalTitle = 'สินค้าไม่ว่าง';
+                    modalMessage = 'ขออภัย สินค้าถูกจองเต็มแล้วในช่วงเวลาที่คุณเลือก';
+                    modalIcon = '<i class="fas fa-times-circle fa-4x text-danger mb-3"></i>';
+                }
+            }
+
+            if (newContent && currentContainer) {
+                currentContainer.innerHTML = newContent.innerHTML;
+                window.history.replaceState({}, '', fetchUrl);
+
+                // Show Modal
+                // Re-initialize scripts/elements if needed? No, bootstrap modal is outside #product-content
+                document.getElementById('modalTitle').innerText = modalTitle;
+                document.getElementById('modalMessage').innerHTML = modalMessage;
+                document.getElementById('modalIcon').innerHTML = modalIcon;
+
+                const modal = new bootstrap.Modal(document.getElementById('availabilityModal'));
+                modal.show();
+            }
+        } catch (err) {
+            console.error(err);
+            alert('เกิดข้อผิดพลาดในการตรวจสอบ กรุณาลองใหม่อีกครั้ง');
+        } finally {
+            if (document.body.contains(btn)) {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
         }
     }
 </script>

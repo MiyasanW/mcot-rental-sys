@@ -154,21 +154,21 @@ LOGOUT_REDIRECT_URL = '/'  # Redirect to home after logout
 # DJANGO UNFOLD CONFIGURATION - Theming
 # ==============================================================================
 
-UNFOLD_SETTINGS = {
+UNFOLD = {
     "SITE_TITLE": "MCOT Rental System",
     "SITE_HEADER": "MCOT Enterprise",
     "SITE_URL": "/",
     "SITE_ICON": {
-        "light": lambda request: static("rentals/img/logo.png"),  # example
+        "light": lambda request: static("rentals/img/logo.png"),
         "dark": lambda request: static("rentals/img/logo.png"),
     },
-    "DASHBOARD_CALLBACK": "rentals.views.dashboard_callback", # Optional
+    "DASHBOARD_CALLBACK": "rentals.views.dashboard_callback",
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "show_all_applications": False, # Disable auto-list for cleaner look
         "navigation": [
             {
-                "title": "Navigation",
+                "title": "Dashboards",
                 "separator": True,
                 "items": [
                     {
@@ -177,16 +177,84 @@ UNFOLD_SETTINGS = {
                         "link": reverse_lazy("admin:index"),
                     },
                     {
-                        "title": "Go to Site",
-                        "icon": "web",
-                        "link": "/",
+                        "title": "Booking Calendar",
+                        "icon": "calendar_today",
+                        "link": reverse_lazy("calendar"),
+                    },
+                ],
+            },
+            {
+                "title": "Rental Operations",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Bookings",
+                        "icon": "assignment",
+                        "link": reverse_lazy("admin:rentals_booking_changelist"),
+                    },
+                    {
+                        "title": "Issue Reports",
+                        "icon": "report_problem",
+                        "link": reverse_lazy("admin:rentals_issuereport_changelist"),
+                    },
+                    {
+                        "title": "Notifications",
+                        "icon": "notifications",
+                        "link": reverse_lazy("admin:rentals_notification_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Inventory Management",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Products (Types)",
+                        "icon": "inventory_2",
+                        "link": reverse_lazy("admin:rentals_product_changelist"),
+                    },
+                    {
+                        "title": "Equipment (Items)",
+                        "icon": "qr_code_scanner",
+                        "link": reverse_lazy("admin:rentals_equipment_changelist"),
+                    },
+                    {
+                        "title": "Packages",
+                        "icon": "inventory",
+                        "link": reverse_lazy("admin:rentals_package_changelist"),
+                    },
+                    {
+                        "title": "Studios",
+                        "icon": "camera_indoor",
+                        "link": reverse_lazy("admin:rentals_studio_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "People & Access",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "people",
+                        "link": reverse_lazy("admin:auth_user_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "groups",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                    {
+                        "title": "Staff Members",
+                        "icon": "badge",
+                        "link": reverse_lazy("admin:rentals_staff_changelist"),
                     },
                 ],
             },
         ],
     },
     "STYLES": [
-        lambda request: static("rentals/css/admin_theme_v100.css"),
+        lambda request: static("rentals/css/admin_theme_v104.css"),
     ],
 }
 

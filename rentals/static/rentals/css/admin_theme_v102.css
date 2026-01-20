@@ -1,0 +1,211 @@
+/* ==========================================================================
+   GLOBAL FORM ELEMENTS (Modern & Beautiful)
+   ========================================================================== */
+
+/* 1. Standard Inputs & Textareas - MODERNIZED */
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']):not([type='image']),
+textarea,
+select,
+.vTextField,
+.vURLField,
+.vIntegerField,
+.vDateField,
+.vTimeField {
+    border: 1px solid #e2e8f0 !important;
+    /* Slate 200 */
+    background-color: #ffffff !important;
+    /* Pure White */
+    border-radius: 0.5rem !important;
+    padding: 0.6rem 0.85rem !important;
+    color: #0f172a !important; /* Slate 900 - DARK TEXT FOR LIGHT MODE */
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03) !important;
+    min-height: 44px !important;
+    width: 100%;
+    max-width: 100%;
+    transition: all 0.2s ease-in-out !important;
+}
+
+/* Hover State */
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):hover,
+textarea:hover,
+select:hover {
+    border-color: #cbd5e1 !important; /* Slate 300 */
+}
+
+/* Focus State */
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+textarea:focus,
+select:focus {
+    border-color: #3b82f6 !important; /* Blue 500 */
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15) !important;
+    outline: none !important;
+    z-index: 10;
+    color: #0f172a !important; /* Ensure text stays dark on focus in light mode */
+}
+
+/* 2. Select Specifics */
+select {
+    appearance: auto !important;
+    background-image: none !important;
+    padding-right: 2rem !important;
+}
+
+/* 3. Date/Time Widget Specifics */
+.vDateField,
+.vTimeField {
+    min-width: 120px;
+    display: inline-block;
+}
+
+/* 4. Custom Instruction Box */
+.instruction-box {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES (High Contrast & Modern)
+   ========================================================================== */
+:is(.dark) input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']),
+:is(.dark) textarea,
+:is(.dark) select,
+:is(.dark) .vTextField,
+:is(.dark) .vDateField,
+:is(.dark) .vTimeField {
+    background-color: #0f172a !important; /* Slate 900 */
+    border-color: #334155 !important; /* Slate 700 */
+    color: #f8fafc !important; /* Slate 50 - LIGHT TEXT FOR DARK MODE */
+    box-shadow: none !important;
+}
+
+:is(.dark) input:hover,
+:is(.dark) textarea:hover,
+:is(.dark) select:hover {
+    border-color: #475569 !important; /* Slate 600 */
+}
+
+:is(.dark) input:focus,
+:is(.dark) textarea:focus,
+:is(.dark) select:focus {
+    border-color: #60a5fa !important; /* Blue 400 */
+    background-color: #020617 !important; /* Slate 950 */
+    box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.2) !important;
+    color: #f8fafc !important;
+}
+
+:is(.dark) .instruction-box {
+    background-color: #172554 !important;
+    border-color: #1e3a8a !important;
+    color: #bfdbfe !important;
+}
+
+/* READONLY FIELD HANDLING */
+.readonly {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    color: inherit !important;
+    font-weight: 500;
+}
+
+/* FIXED TYPO IN v101: Corrected selector syntax */
+:is(.dark) .custom-surface input,
+:is(.dark) .custom-surface select {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   5. FIX FLOATING FOOTER
+   ========================================================================== */
+.submit-row,
+.bg-white.border-t,
+.flex.flex-col-reverse.items-center.mx-auto.lg\:flex-row-reverse.container,
+div[class*="flex-col-reverse"][class*="container"] {
+    position: static !important;
+    bottom: auto !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-top: 1px solid #e2e8f0 !important;
+    margin-top: 3rem !important;
+    padding: 1.5rem 0 !important;
+    box-shadow: none !important;
+}
+
+:is(.dark) .submit-row,
+:is(.dark) .bg-white.border-t,
+:is(.dark) div[class*="flex-col-reverse"][class*="container"] {
+    background-color: transparent !important;
+    border-top-color: #334155 !important;
+}
+
+div[class*="sticky"],
+div[class*="lg:sticky"],
+div[class*="bottom-0"],
+*[class*="sticky"],
+*[class*="bottom-0"] {
+    position: static !important;
+}
+
+#content-main {
+    padding-bottom: 4rem !important;
+}
+
+/* ==========================================================================
+   6. FIX SELECT2 (AUTOCOMPLETE)
+   ========================================================================== */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 0.5rem !important;
+    min-height: 44px !important;
+    padding-top: 4px !important;
+    color: #0f172a !important; /* Dark text */
+}
+
+/* Dark Mode Select2 */
+:is(.dark) .select2-container--default .select2-selection--single,
+:is(.dark) .select2-container--default .select2-selection--multiple {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+:is(.dark) .select2-container--default .select2-selection--single .select2-selection__rendered,
+:is(.dark) .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    color: #f8fafc !important;
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+:is(.dark) .select2-search__field {
+    color: #f8fafc !important;
+}
+
+:is(.dark) .select2-dropdown {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+/* ==========================================================================
+   7. BADGE COLOR FIXES FOR DARK MODE
+   ========================================================================== */
+:is(.dark) .bg-green-100 { background-color: #064e3b !important; color: #d1fae5 !important; }
+:is(.dark) .bg-red-100 { background-color: #7f1d1d !important; color: #fee2e2 !important; }
+:is(.dark) .bg-blue-100 { background-color: #1e3a8a !important; color: #dbeafe !important; }
+:is(.dark) .bg-yellow-100 { background-color: #713f12 !important; color: #fef3c7 !important; }
+:is(.dark) .bg-orange-100 { background-color: #7c2d12 !important; color: #ffedd5 !important; }
+:is(.dark) .bg-gray-100 { background-color: #3f3f46 !important; color: #e4e4e7 !important; }
+
+/* Force light mode background to be properly white to avoid gray bleed */
+body:not(.dark), 
+:root:not(.dark) {
+    background-color: #f8fafc !important; /* Very light slate, almost white */
+    color: #0f172a !important;
+}

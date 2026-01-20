@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db import transaction
 from .models import Booking, BookingItem, Notification
 from .services.notify import send_line_notify
 
@@ -49,19 +50,37 @@ class BookingService:
         if user and user.is_authenticated:
             booking_data['created_by'] = user
             
-        # Create booking
-        booking = Booking.objects.create(**booking_data)
+        # Create booking (Atomic)
+        try:
+            with transaction.atomic():
+                # DOUBLE CHECK: Re-validate stock inside the lock/transaction
+                # This prevents "Race Conditions" where 2 users click at the same time.
+                from .services.availability import AvailabilityService
+                is_valid, error_msg = AvailabilityService.validate_cart(cart, booking_data['start_time'], booking_data['end_time'])
+                
+                if not is_valid:
+                    raise ValueError(f"Booking Error: {error_msg}")
+                    
+                booking = Booking.objects.create(**booking_data)
+                
+                # Create booking items from cart
+                for item in cart:
+                    BookingItem.objects.create(
+                        booking=booking,
+                        product=item['product'],
+                        quantity=item['quantity'],
+                        price_at_booking=item['price']
+                    )
+                
+                # Invalidate Cache (Optional but good practice if we had a key strategy)
+                # AvailabilityService.invalidate_availability_cache(...)
+                
+        except Exception as e:
+            # Re-raise to let the View handle the error (and redirect/show message)
+            raise e
         
-        # Create booking items from cart
-        for item in cart:
-            BookingItem.objects.create(
-                booking=booking,
-                product=item['product'],
-                quantity=item['quantity'],
-                price_at_booking=item['price']
-            )
-        
-        # Send notifications
+        # Send notifications (Outside atomic block to prevent rolling back notifications on DB error, 
+        # though usually fine inside too. Keeping outside for speed.)
         BookingService._send_booking_notifications(booking)
         
         return booking

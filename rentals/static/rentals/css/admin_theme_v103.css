@@ -1,0 +1,106 @@
+/* ==========================================================================
+   ADMIN THEME V103 - AGGRESSIVE LIGHT MODE FIXES
+   ========================================================================== */
+
+/* 1. FORCE DARK TEXT IN LIGHT MODE GLOBALLY */
+:root:not(.dark) body,
+:root:not(.dark) .min-h-screen,
+:root:not(.dark) .flex,
+:root:not(.dark) .grid {
+    color: #0f172a !important;
+    /* Slate 900 */
+}
+
+/* 2. OVERRIDE TAILWIND UTILITIES IN LIGHT MODE */
+:root:not(.dark) .text-white:not(.bg-primary-600):not(.bg-red-600):not(.bg-green-600):not(.badge):not(.btn) {
+    color: #0f172a !important;
+}
+
+:root:not(.dark) .text-gray-50,
+:root:not(.dark) .text-gray-100,
+:root:not(.dark) .text-gray-200 {
+    color: #334155 !important;
+    /* Slate 700 instead of white/light gray */
+}
+
+/* 3. INPUTS & FORMS (Re-applied from v102) */
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']):not([type='image']),
+textarea,
+select,
+.vTextField,
+.vURLField,
+.vIntegerField,
+.vDateField,
+.vTimeField {
+    border: 1px solid #e2e8f0 !important;
+    background-color: #ffffff !important;
+    border-radius: 0.5rem !important;
+    padding: 0.6rem 0.85rem !important;
+    color: #0f172a !important;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03) !important;
+    min-height: 44px !important;
+}
+
+/* Fix Focus State Text Color */
+input:focus,
+textarea:focus,
+select:focus {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    border-color: #3b82f6 !important;
+}
+
+/* 4. SPECIFIC DASHBOARD ELEMENTS FIX */
+:root:not(.dark) .card,
+:root:not(.dark) .bg-white,
+:root:not(.dark) .shadow-sm {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Fix Headings in Light Mode */
+:root:not(.dark) h1,
+:root:not(.dark) h2,
+:root:not(.dark) h3,
+:root:not(.dark) h4,
+:root:not(.dark) h5,
+:root:not(.dark) h6 {
+    color: #1e293b !important;
+    /* Slate 800 */
+}
+
+/* 5. LINKS (Standard) */
+:root:not(.dark) a:not(.btn):not(.badge):not(.bg-primary-600) {
+    color: #2563eb;
+    /* Blue 600 */
+}
+
+:root:not(.dark) a:not(.btn):not(.badge):not(.bg-primary-600):hover {
+    color: #1d4ed8;
+    /* Blue 700 */
+}
+
+/* ==========================================================================
+   DARK MODE PRESERVATION (Do not touch these)
+   ========================================================================== */
+:is(.dark) input,
+:is(.dark) textarea,
+:is(.dark) select {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+:is(.dark) .text-white {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   LEGACY FIXES (Footer, Select2 - Kept from V102)
+   ========================================================================== */
+.submit-row {
+    position: static !important;
+    margin-top: 2rem !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}

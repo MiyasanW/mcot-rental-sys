@@ -1,5 +1,7 @@
 from django.utils import timezone
 from django.db.models import Sum, Q
+from django.core.cache import cache
+from datetime import timedelta
 
 # Import models inside functions to avoid circular imports if strictly necessary, 
 # but usually service layers are imported by views/forms, so importing models here is fine.
@@ -39,9 +41,20 @@ class AvailabilityService:
         # (completed/problem/cancelled do NOT consume stock for future dates, usually)
         # Note: 'problem' items might need manual check, but for now we assume they are returned or handled separately.
         
-        active_statuses = ['draft', 'quotation_sent', 'pending_deposit', 'approved', 'active']
+        # Passive Expiry Logic:
+        # - Drafts expire after 6 HOURS.
+        # - Confirmed bookings (quotation_sent, etc) do NOT expire automatically here.
         
-        query = Q(booking__status__in=active_statuses) & \
+        expiry_time = timezone.now() - timedelta(hours=6)
+        
+        # Valid bookings are:
+        # 1. Status is 'draft' AND created AFTER expiry_time (Fresh Drafts)
+        # 2. Status is NOT 'draft' (Approved/Active etc)
+        
+        status_filter = Q(booking__status='draft', booking__created_at__gte=expiry_time) | \
+                        Q(booking__status__in=['quotation_sent', 'pending_deposit', 'approved', 'active'])
+        
+        query = status_filter & \
                 Q(product=product) & \
                 Q(booking__start_time__lt=end_time) & \
                 Q(booking__end_time__gt=start_time)
@@ -58,9 +71,37 @@ class AvailabilityService:
         Returns the actual number of items available for booking in the given range.
         
         Formula: Total Stock - Max(Booked Quantity in overlap)
+        
+        **Cached for 60 seconds** to prevent DB spam.
         """
+        cache_key = f"avail_{product.id}_{start_time.strftime('%Y%m%d%H%M')}_{end_time.strftime('%Y%m%d%H%M')}"
+        if exclude_booking_id:
+            cache_key += f"_ex{exclude_booking_id}"
+            
+        cached_val = cache.get(cache_key)
+        if cached_val is not None:
+             return cached_val
+             
         booked_qty = AvailabilityService.get_booked_quantity(product, start_time, end_time, exclude_booking_id)
-        return max(0, product.quantity - booked_qty)
+        available = max(0, product.quantity - booked_qty)
+        
+        # Set Cache
+        cache.set(cache_key, available, 60)
+        
+        return available
+
+    @staticmethod
+    def invalidate_availability_cache(product_id):
+        """
+        Clears cache for a product.
+        Note: Since keys depend on dates, exact clearing is hard.
+        For V1, we accept that cache might be stale for 60s.
+        But we can try to clear simple keys if we had them or use a versioning strategy.
+        
+        For now, this is a placeholder/noop because our keys are complex (date-based).
+        Real-time booking validation always bypasses cache by re-calculation.
+        """
+        pass
 
     @staticmethod
     def check_availability(product, start_time, end_time, requested_quantity=1, exclude_booking_id=None):

@@ -68,12 +68,14 @@
                                 </div>
 
                                 <div class="d-grid gap-2">
-                                    <a href="/contact/" class="btn btn-brand btn-lg rounded-pill">
+                                    <a href="{% url 'studio_detail' studio.id %}"
+                                        class="btn btn-brand btn-lg rounded-pill">
                                         <i class="far fa-calendar-alt me-2"></i> จองสตูดิโอนี้
                                     </a>
-                                    <button class="btn btn-outline-dark btn-lg rounded-pill">
-                                        <i class="fas fa-info-circle me-2"></i> สอบถามข้อมูลเพิ่มเติม
-                                    </button>
+                                    <a href="{% url 'studio_detail' studio.id %}"
+                                        class="btn btn-outline-dark btn-lg rounded-pill">
+                                        <i class="fas fa-info-circle me-2"></i> รายละเอียดเพิ่มเติม
+                                    </a>
                                 </div>
                             </div>
                         </div>

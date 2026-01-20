@@ -1,0 +1,149 @@
+{% extends 'rentals/public/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}จองสตูดิโอ {{ studio.name }} | MCOT Rental{% endblock %}
+
+{% block content %}
+<div class="bg-light min-vh-100 py-5">
+    <div class="container" style="max-width: 900px;">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold display-6 mb-2">จองสตูดิโอ</h1>
+            <p class="text-muted">กรุณากรอกข้อมูลเพื่อดำเนินการจอง</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Booking Summary -->
+            <div class="col-lg-5 order-lg-2">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-brand text-white py-3 px-4">
+                        <h5 class="fw-bold mb-0"><i class="fas fa-receipt me-2"></i>สรุปรายการ</h5>
+                    </div>
+                    {% if studio.image %}
+                    <img src="{{ studio.image.url }}" class="w-100 object-fit-cover" style="height: 200px;"
+                        alt="{{ studio.name }}">
+                    {% endif %}
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold mb-1">{{ studio.name }}</h4>
+                        <div class="text-brand fw-bold fs-4 mb-3">฿{{ studio.daily_rate|intcomma }} <small
+                                class="text-muted fw-normal fs-6">/ วัน</small></div>
+
+                        <hr class="border-dashed">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">วันที่เริ่ม</span>
+                            <span class="fw-bold text-dark">{{ start_date|default:"-" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">วันที่สิ้นสุด</span>
+                            <span class="fw-bold text-dark">{{ end_date|default:"-" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-muted">ระยะเวลา</span>
+                            <span class="fw-bold text-primary">{{ duration_days }} วัน</span>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3 small">
+                            <i class="fas fa-info-circle me-1"></i> ราคารวมโดยประมาณ: <br>
+                            <span class="fw-bold fs-5">฿{{ studio.daily_rate|multiply:duration_days|intcomma }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="col-lg-7 order-lg-1">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4 p-lg-5">
+                        <h4 class="fw-bold mb-4">ข้อมูลผู้จอง</h4>
+
+                        {% if error %}
+                        <div class="alert alert-danger border-0 rounded-3 mb-4">
+                            <i class="fas fa-exclamation-circle me-2"></i> {{ error }}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="">
+                            {% csrf_token %}
+
+                            <!-- Hidden Dates (Passed from param) -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label
+                                        class="form-label fw-bold small text-uppercase text-muted">วันที่เริ่ม</label>
+                                    <input type="date" name="start_date" class="form-control bg-light"
+                                        value="{{ start_date }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label
+                                        class="form-label fw-bold small text-uppercase text-muted">วันที่สิ้นสุด</label>
+                                    <input type="date" name="end_date" class="form-control bg-light"
+                                        value="{{ end_date }}" required>
+                                </div>
+                            </div>
+
+                            <hr class="mb-4 text-muted opacity-25">
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">ชื่อ-นามสกุล <span
+                                        class="text-danger">*</span></label>
+                                <input type="text" name="customer_name" class="form-control form-control-lg"
+                                    placeholder="เช่น สมชาย ใจดี" value="{{ initial_name }}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">เบอร์โทรศัพท์ <span
+                                        class="text-danger">*</span></label>
+                                <input type="tel" name="customer_phone" class="form-control form-control-lg"
+                                    placeholder="เช่น 081-234-5678" value="{{ initial_phone }}" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">อีเมล</label>
+                                <input type="email" name="customer_email" class="form-control form-control-lg"
+                                    placeholder="เช่น example@email.com" value="{{ initial_email }}">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit"
+                                    class="btn btn-brand btn-lg rounded-pill shadow-lg hover-scale fw-bold py-3">
+                                    ยืนยันการจอง <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                                <a href="{% url 'studio_detail' studio.id %}?start_date={{ start_date }}&end_date={{ end_date }}"
+                                    class="btn btn-light btn-lg rounded-pill text-muted">
+                                    ย้อนกลับ
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-brand {
+        background-color: var(--mcot-brand);
+    }
+
+    .text-brand {
+        color: var(--mcot-brand);
+    }
+
+    .btn-brand {
+        background-color: var(--mcot-brand);
+        color: white;
+        border: none;
+    }
+
+    .btn-brand:hover {
+        background-color: #00358a;
+        color: white;
+    }
+
+    .border-dashed {
+        border-style: dashed !important;
+    }
+</style>
+{% endblock %}

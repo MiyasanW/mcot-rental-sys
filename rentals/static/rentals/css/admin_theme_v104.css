@@ -1,0 +1,110 @@
+/* ==========================================================================
+   ADMIN THEME V104 - SMARTER LINK COLORS & LIGHT MODE FIXES
+   ========================================================================== */
+
+/* 1. FORCE DARK TEXT IN LIGHT MODE GLOBALLY */
+:root:not(.dark) body,
+:root:not(.dark) .min-h-screen,
+:root:not(.dark) .flex,
+:root:not(.dark) .grid {
+    color: #0f172a !important;
+    /* Slate 900 */
+}
+
+/* 2. OVERRIDE TAILWIND UTILITIES IN LIGHT MODE */
+:root:not(.dark) .text-white:not(.bg-primary-600):not(.bg-red-600):not(.bg-green-600):not(.badge):not(.btn) {
+    color: #0f172a !important;
+}
+
+:root:not(.dark) .text-gray-50,
+:root:not(.dark) .text-gray-100,
+:root:not(.dark) .text-gray-200 {
+    color: #334155 !important;
+    /* Slate 700 */
+}
+
+/* 3. INPUTS & FORMS */
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']):not([type='image']),
+textarea,
+select,
+.vTextField,
+.vURLField,
+.vIntegerField,
+.vDateField,
+.vTimeField {
+    border: 1px solid #e2e8f0 !important;
+    background-color: #ffffff !important;
+    border-radius: 0.5rem !important;
+    padding: 0.6rem 0.85rem !important;
+    color: #0f172a !important;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03) !important;
+    min-height: 44px !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    border-color: #3b82f6 !important;
+}
+
+/* 4. DASHBOARD ELEMENTS */
+:root:not(.dark) .card,
+:root:not(.dark) .bg-white,
+:root:not(.dark) .shadow-sm {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+:root:not(.dark) h1,
+:root:not(.dark) h2,
+:root:not(.dark) h3,
+:root:not(.dark) h4 {
+    color: #1e293b !important;
+}
+
+/* 5. LINKS (Refined) */
+/* By default, links in content areas (tables, lists) should be text-colored (Dark) */
+:root:not(.dark) a:not(.btn):not(.badge):not(.bg-primary-600):not(.text-primary-600):not(.text-blue-600) {
+    color: #0f172a !important;
+    /* Dark text for links by default */
+    text-decoration: none;
+}
+
+:root:not(.dark) a:not(.btn):not(.badge):not(.bg-primary-600):hover {
+    color: #2563eb !important;
+    /* Blue 600 only on hover */
+    text-decoration: underline;
+}
+
+/* Ensure Button Text is White where appropriate */
+.bg-primary-600,
+.btn-primary {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   DARK MODE PRESERVATION
+   ========================================================================== */
+:is(.dark) input,
+:is(.dark) textarea,
+:is(.dark) select {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+:is(.dark) .text-white {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   LEGACY
+   ========================================================================== */
+.submit-row {
+    position: static !important;
+    margin-top: 2rem !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}

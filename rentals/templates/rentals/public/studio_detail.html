@@ -1,0 +1,212 @@
+{% extends 'rentals/public/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ studio.name }} | MCOT Rental{% endblock %}
+
+{% block content %}
+<div class="bg-light min-vh-100 py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}"
+                        class="text-decoration-none text-muted">หน้าแรก</a>
+                </li>
+                <li class="breadcrumb-item"><a href="{% url 'studios' %}"
+                        class="text-decoration-none text-muted">สตูดิโอ</a></li>
+                <li class="breadcrumb-item active text-primary" aria-current="page">{{ studio.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Studio Image -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg overflow-hidden rounded-4 mb-4">
+                    {% if studio.image %}
+                    <img src="{{ studio.image.url }}" class="img-fluid w-100 object-fit-cover" alt="{{ studio.name }}"
+                        style="max-height: 500px;">
+                    {% else %}
+                    <div class="bg-white d-flex align-items-center justify-content-center text-muted"
+                        style="height: 400px;">
+                        <i class="fas fa-warehouse fa-5x opacity-25"></i>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Studio Description -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h4 class="fw-bold mb-3">รายละเอียดสตูดิโอ</h4>
+                    <p class="text-secondary" style="line-height: 1.8;">
+                        {% if studio.description and studio.description != "None" %}
+                        {{ studio.description|linebreaks }}
+                        {% else %}
+                        สตูดิโอมาตรฐานสูง พร้อมระบบไฟและเครื่องปรับอากาศ พื้นที่กว้างขวาง
+                        เหมาะสำหรับงานถ่ายทำรายการ ถ่ายภาพนิ่ง หรือ Live Streaming
+                        {% endif %}
+                    </p>
+
+                    <h5 class="fw-bold mt-4 mb-3">สิ่งอำนวยความสะดวก</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> ห้องแต่งตัวรับรอง
+                        </div>
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> ที่จอดรถ VIP</div>
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> ระบบไฟฟ้า 3 เฟส
+                        </div>
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i>
+                            อินเทอร์เน็ตความเร็วสูง (Fiber)</div>
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i> ห้องควบคุม (Control
+                            Room)</div>
+                        <div class="col-md-6"><i class="fas fa-check-circle text-success me-2"></i>
+                            เจ้าหน้าที่ดูแลตลอดการใช้งาน</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Sidebar -->
+            <div class="col-lg-4" id="studio-sidebar">
+                <div class="card border-0 shadow-lg rounded-4 sticky-top" style="top: 2rem;">
+                    <div class="card-body p-4">
+                        <h2 class="fw-bold text-dark mb-1">{{ studio.name }}</h2>
+                        <div class="mb-4">
+                            <span class="text-brand fs-2 fw-bold">฿{{ studio.daily_rate|intcomma }}</span>
+                            <span class="text-muted fs-5">/ วัน</span>
+                        </div>
+
+                        <!-- Check Availability Form -->
+                        <div class="card border-0 bg-light p-3 rounded-4 mb-4">
+                            <h6 class="fw-bold mb-2 small text-uppercase text-muted">เช็คสถานะว่าง</h6>
+                            <form action="" method="GET" class="row g-2" onsubmit="handleStudioCheck(event)">
+                                <div class="col-6">
+                                    <input type="date" name="start_date" class="form-control form-control-sm border-0"
+                                        value="{{ start_date }}" required>
+                                </div>
+                                <div class="col-6">
+                                    <input type="date" name="end_date" class="form-control form-control-sm border-0"
+                                        value="{{ end_date }}" required>
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <button type="submit" class="btn btn-dark w-100 btn-sm rounded-pill fw-bold">
+                                        <i class="fas fa-sync-alt me-1"></i> เช็คสถานะว่าง
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Availability Status Badge -->
+                        <div class="mb-4 text-center">
+                            {% if start_date and end_date %}
+                            {% if is_available %}
+                            <div class="alert alert-success border-0 rounded-4 shadow-sm">
+                                <i class="fas fa-check-circle fa-2x mb-2 d-block"></i>
+                                <h5 class="fw-bold mb-1">ว่าง (Available)</h5>
+                                <p class="mb-0 small">สามารถจองได้ในช่วงเวลานี้</p>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-danger border-0 rounded-4 shadow-sm">
+                                <i class="fas fa-times-circle fa-2x mb-2 d-block"></i>
+                                <h5 class="fw-bold mb-1">ไม่ว่าง (Booked)</h5>
+                                <p class="mb-0 small">มีการจองแล้วในช่วงเวลานี้</p>
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="alert alert-info border-0 rounded-4 shadow-sm bg-opacity-10">
+                                <i class="fas fa-info-circle mb-2 d-block fs-4"></i>
+                                <small>กรุณาเลือกวันที่เพื่อตรวจสอบสถานะ</small>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            {% if is_available %}
+                            <a href="{% url 'studio_booking' studio.id %}?start_date={{ start_date }}&end_date={{ end_date }}"
+                                class="btn btn-brand btn-lg rounded-pill shadow-lg hover-scale fw-bold py-3">
+                                <i class="far fa-calendar-check me-2"></i> จองสตูดิโอนี้ทันที
+                            </a>
+                            {% else %}
+                            <button class="btn btn-secondary btn-lg rounded-pill fw-bold py-3" disabled>
+                                <i class="fas fa-ban me-2"></i> ไม่ว่างในช่วงที่เลือก
+                            </button>
+                            {% endif %}
+
+                            <a href="{% url 'studios' %}" class="btn btn-outline-dark rounded-pill fw-bold">
+                                <i class="fas fa-arrow-left me-2"></i> ดูสตูดิโออื่น
+                            </a>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <small class="text-muted"><i class="fas fa-phone-alt me-1"></i> ต้องการคำปรึกษาด่วน? โทร
+                                02-201-6000</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AJAX Logic (Reused Pattern) -->
+<script>
+    async function handleStudioCheck(event) {
+        event.preventDefault();
+        const form = event.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = '<i class="fas fa-sync-alt me-1"></i> เช็คสถานะว่าง';
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบ...';
+
+        try {
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            const fetchUrl = `${window.location.pathname}?${params.toString()}`;
+
+            // Minimum delay 0.8s
+            const [response] = await Promise.all([
+                fetch(fetchUrl),
+                new Promise(resolve => setTimeout(resolve, 800))
+            ]);
+
+            if (!response.ok) throw new Error('Network error');
+            const html = await response.text();
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newContent = doc.getElementById('studio-sidebar');
+            const currentContainer = document.getElementById('studio-sidebar');
+
+            if (newContent && currentContainer) {
+                currentContainer.innerHTML = newContent.innerHTML;
+                window.history.replaceState({}, '', fetchUrl);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('เกิดข้อผิดพลาดในการตรวจสอบ');
+        } finally {
+            if (document.body.contains(btn)) {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+    }
+</script>
+
+<style>
+    .hover-scale {
+        transition: transform 0.2s;
+    }
+
+    .hover-scale:hover {
+        transform: translateY(-2px);
+    }
+
+    .text-brand {
+        color: var(--mcot-brand);
+    }
+
+    .bg-brand {
+        background-color: var(--mcot-brand);
+    }
+</style>
+{% endblock %}

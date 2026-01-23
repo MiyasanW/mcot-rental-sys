@@ -1,0 +1,74 @@
+/* Admin Theme v105 - Consolidated Fixes */
+
+/* 1. Sidebar Search Input Dark Mode Fix */
+html.dark #nav-filter {
+    background-color: #1f2937 !important;
+    /* gray-800 */
+    color: #f3f4f6 !important;
+    /* gray-100 */
+    border: 1px solid #374151 !important;
+    /* gray-700 */
+}
+
+html.dark #nav-filter::placeholder {
+    color: #9ca3af !important;
+    /* gray-400 */
+}
+
+/* 2. Alert Button Manual Styling (Replacing Tailwinds bg-white) */
+/* Light Mode Default */
+#btn-check-immediate {
+    background-color: #ffffff !important;
+    color: #d97706 !important;
+    /* amber-600 */
+    border: 1px solid #e5e7eb;
+    /* gray-200 */
+}
+
+/* Dark Mode Override */
+html.dark #btn-check-immediate {
+    background-color: #1f2937 !important;
+    /* gray-800 */
+    color: #f3f4f6 !important;
+    /* gray-100 */
+    border: 1px solid #374151 !important;
+}
+
+/* 3. Global Dark Mode White Glare Fix (Safety Net) */
+/* Avoid empty ruleset lint warning */
+html.dark .bg-white.force-dark {
+    background-color: #1f2937 !important;
+}
+
+/* --- Previous v105 Content (Light Mode Fixes) --- */
+/* Force Black Text for specific elements in Light Mode */
+html:not(.dark) .text-white {
+    color: #111827 !important;
+    /* gray-900 */
+}
+
+/* EXCEPTION: Buttons and Badges that SHOULD be white text */
+html:not(.dark) .bg-primary-600 .text-white,
+html:not(.dark) .bg-primary-500 .text-white,
+html:not(.dark) .bg-red-600 .text-white,
+html:not(.dark) .bg-emerald-600 .text-white,
+html:not(.dark) .bg-blue-600 .text-white,
+html:not(.dark) a.bg-primary-600,
+html:not(.dark) button.bg-primary-600,
+html:not(.dark) .badge {
+    color: #ffffff !important;
+}
+
+/* Revert Links to Dark Slate (No Blue) */
+html:not(.dark) a:not(.btn):not(.badge) {
+    color: #374151;
+    /* gray-700 */
+    text-decoration: none;
+}
+
+html:not(.dark) a:not(.btn):not(.badge):hover {
+    color: #1d4ed8;
+    /* blue-700 */
+}
+
+/* ------------------------- */

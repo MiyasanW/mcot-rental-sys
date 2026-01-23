@@ -218,13 +218,14 @@ class Booking(models.Model):
     # ตัวเลือกสถานะการจอง
     # ตัวเลือกสถานะการจอง
     STATUS_CHOICES = [
-        ('draft', 'สอบถาม / รอใบเสนอราคา (Draft)'),
-        ('quotation_sent', 'ส่งใบเสนอราคาแล้ว (Quotation Sent)'),
-        ('pending_deposit', 'รอชำระเงินมัดจำ (Waiting for Deposit)'),
-        ('approved', 'ยืนยันแล้ว / รอรับของ (Approved)'),
+        ('draft', 'รอตรวจสอบข้อมูล (Pending Review)'),
+        ('pending_deposit', 'รอชำระเงิน (Waiting for Deposit)'),
+        ('verification_pending', 'รอตรวจสอบยอด (Verification Pending)'),
+        ('approved', 'ยืนยันการจอง (Confirmed)'),
         ('active', 'กำลังใช้งาน (Active)'),
-        ('completed', 'จบงาน / คืนของแล้ว (Completed)'),
-        ('problem', 'มีปัญหา / แจ้งซ่อม (Problem)'),
+        ('completed', 'จบงาน (Completed)'),
+        ('problem', 'มีปัญหา (Problem)'),
+        ('cancelled', 'ยกเลิก (Cancelled)'), 
     ]
     
     customer_name = models.CharField(max_length=200, verbose_name="ชื่อลูกค้า")

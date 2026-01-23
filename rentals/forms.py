@@ -36,7 +36,7 @@ class BookingAdminForm(forms.ModelForm):
             'customer_email': '✉️ อีเมลสำหรับส่งใบเสนอราคา/ยืนยันการจอง',
             'start_time': '📅 วันและเวลาที่ต้องการเริ่มใช้งาน (ใช้ปุ่ม Today/Now ได้)',
             'end_time': '📅 วันและเวลาที่ส่งคืนอุปกรณ์ (ใช้ปุ่ม Today/Now ได้)',
-            'status': '🚦 Draft = ยังไม่ยืนยัน | Approved = ยืนยันแล้ว | Completed = เสร็จสิ้น',
+            'status': '🚦 Pending Review = รอตรวจสอบ | Waiting Deposit = รอชำระเงิน | Confirmed = ยืนยันแล้ว | Completed = จบงาน',
             'equipment': '📷 เลือกอุปกรณ์ที่ต้องการเช่า (สามารถเลือกได้หลายรายการ)',
             'studios': '🎬 เลือกสตูดิโอที่ต้องการเช่า (ถ้ามี)',
             'staff': '👥 เลือกพนักงานที่ต้องการ (ถ้ามี)',

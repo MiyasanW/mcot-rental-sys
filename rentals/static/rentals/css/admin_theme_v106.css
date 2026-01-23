@@ -1,0 +1,61 @@
+/* Admin Theme v106 - Fix Dark Mode Search Input */
+@import url('admin_theme_v105.css');
+
+/* Force Search Input to be Dark in Dark Mode */
+html.dark #nav-filter {
+    background-color: #1f2937 !important;
+    /* gray-800 */
+    color: #f3f4f6 !important;
+    /* gray-100 */
+    border: 1px solid #374151 !important;
+    /* gray-700 */
+}
+
+/* Ensure placeholder is visible */
+html.dark #nav-filter::placeholder {
+    color: #9ca3af !important;
+    /* gray-400 */
+}
+
+/* Fix any white buttons in Unfold generally */
+html.dark .bg-white {
+    /* Be careful with this global override */
+}
+
+/* Previous v105 content included below for safety if import fails, 
+   but @import should work if files are in same dir. 
+   Actually, let's copy v105 content to be 100% safe against import latency.
+*/
+
+/* --- v105 Content Below --- */
+/* Force Black Text for specific elements in Light Mode */
+html:not(.dark) .text-white {
+    color: #111827 !important;
+    /* gray-900 */
+}
+
+/* EXCEPTION: Buttons and Badges that SHOULD be white text */
+html:not(.dark) .bg-primary-600 .text-white,
+html:not(.dark) .bg-primary-500 .text-white,
+html:not(.dark) .bg-red-600 .text-white,
+html:not(.dark) .bg-emerald-600 .text-white,
+html:not(.dark) .bg-blue-600 .text-white,
+html:not(.dark) a.bg-primary-600,
+html:not(.dark) button.bg-primary-600,
+html:not(.dark) .badge {
+    color: #ffffff !important;
+}
+
+/* Revert Links to Dark Slate (No Blue) */
+html:not(.dark) a:not(.btn):not(.badge) {
+    color: #374151;
+    /* gray-700 */
+    text-decoration: none;
+}
+
+html:not(.dark) a:not(.btn):not(.badge):hover {
+    color: #1d4ed8;
+    /* blue-700 */
+}
+
+/* ------------------------- */

@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.contrib.auth.models import User
+from django.contrib import messages
 
 # Local
 from .models import Equipment, Studio, Product, Package, Booking, BookingItem, Notification
@@ -214,13 +215,14 @@ def studio_booking(request, studio_id):
         customer_email = request.POST.get('customer_email')
         start_date = request.POST.get('start_date')
         end_date = request.POST.get('end_date')
+        start_time = request.POST.get('start_time', '09:00')
+        end_time = request.POST.get('end_time', '18:00')
         
         try:
             from datetime import datetime
-            # Default times: 09:00 - 18:00 (Standard Studio Time)
-            # In real system, might allow time selection
-            s_dt = datetime.strptime(f"{start_date} 09:00", "%Y-%m-%d %H:%M")
-            e_dt = datetime.strptime(f"{end_date} 18:00", "%Y-%m-%d %H:%M")
+            # Parse date and time from form
+            s_dt = datetime.strptime(f"{start_date} {start_time}", "%Y-%m-%d %H:%M")
+            e_dt = datetime.strptime(f"{end_date} {end_time}", "%Y-%m-%d %H:%M")
             
             # Create Booking
             booking = Booking.objects.create(
@@ -242,9 +244,11 @@ def studio_booking(request, studio_id):
         except ValueError as e:
             return render(request, 'rentals/public/studio_booking.html', {
                 'studio': studio, 
-                'error': "ข้อมูลวันที่ไม่ถูกต้อง กรุณาลองใหม่",
+                'error': "ข้อมูลวันที่หรือเวลาไม่ถูกต้อง กรุณาลองใหม่",
                 'start_date': start_date,
-                'end_date': end_date
+                'end_date': end_date,
+                'start_time': start_time,
+                'end_time': end_time
             })
             
     # GET Request
@@ -318,35 +322,85 @@ def cart_add(request, product_id):
     end_date = request.POST.get('end_date')
     
     if not start_date or not end_date:
-        # If accessing directly without dates, redirect back to product detail
-        # In a real app, add a flash message "Please select dates"
         return redirect('product_detail', product_id=product.id)
 
+    # --- Date Change Logic ---
+    current_start = request.session.get('booking_start_date')
+    current_end = request.session.get('booking_end_date')
+    confirm_reset = request.POST.get('confirm_reset') == 'true'
+
+    # If cart has items and dates mismatch, and not confirmed yet
+    if len(cart) > 0 and current_start and (current_start != start_date or current_end != end_date):
+        if not confirm_reset:
+            # Render Confirmation Page
+            context = {
+                'product': product,
+                'quantity': quantity,
+                'old_start_date': current_start,
+                'old_end_date': current_end,
+                'new_start_date': start_date,
+                'new_end_date': end_date,
+            }
+            return render(request, 'rentals/public/confirm_date_change.html', context)
+        else:
+            # Smart Migration: Try to keep items that are available
+            removed_items = []
+            kept_items = []
+            
+            # Parse new dates
+            try:
+                new_s = datetime.strptime(start_date, "%Y-%m-%d")
+                new_e = datetime.strptime(end_date, "%Y-%m-%d")
+                
+                # Check Availability Service
+                from rentals.services.availability import AvailabilityService
+                
+                # Iterate over a list of items to allow modification during iteration
+                for item in list(cart):
+                    product = item['product']
+                    qty = item['quantity']
+                    
+                    is_available, _ = AvailabilityService.check_availability(product, new_s, new_e, qty)
+                    
+                    if not is_available:
+                        cart.remove(product)
+                        removed_items.append(product.name)
+                    else:
+                        kept_items.append(product.name)
+                        
+            except ValueError:
+                # Should not happen if confirmed via form, but safety first
+                pass
+
+            # Global Message
+            if removed_items:
+                messages.warning(request, f"เปลี่ยนวันที่สำเร็จ: มีสินค้าบางรายการไม่ว่างในช่วงเวลาใหม่และถูกนำออก ({', '.join(removed_items)})")
+            else:
+                messages.success(request, "ดำเนินการเปลี่ยนวันที่เรียบร้อยแล้ว รายการสินค้าของคุณได้รับการอัปเดต")
+
     # Save dates to SESSION (Global Booking Period)
-    # This assumes a "One Booking = One Period" model for simplicity
     request.session['booking_start_date'] = start_date
     request.session['booking_end_date'] = end_date
     
-    # Check Stock for Specific Dates
-    # (Re-calculate availability for server-side security)
-
-    from django.db.models import Sum
-    from .models import BookingItem
+    # Check Stock using Centralized Service (Consistently ignores expired drafts)
+    from rentals.services.availability import AvailabilityService
     
-    s_date = datetime.strptime(start_date, "%Y-%m-%d")
-    e_date = datetime.strptime(end_date, "%Y-%m-%d")
-    
-    booked_qty = BookingItem.objects.filter(
-        product=product,
-        booking__status__in=['draft', 'quotation_sent', 'pending_deposit', 'approved', 'active'],
-        booking__start_time__lte=e_date,
-        booking__end_time__gte=s_date
-    ).aggregate(Sum('quantity'))['quantity__sum'] or 0
-    
-    real_available = max(0, product.quantity - booked_qty)
-    
-    if real_available < quantity:
-        # Stock might have changed or was invalid
+    # Parse dates for validation
+    try:
+        s_date = datetime.strptime(start_date, "%Y-%m-%d")
+        e_date = datetime.strptime(end_date, "%Y-%m-%d")
+        
+        # Use Service to check availability
+        is_available, error_msg = AvailabilityService.check_availability(product, s_date, e_date, quantity)
+        
+        if not is_available:
+            messages.error(request, error_msg)
+            # Redirect back with dates preserved
+            return redirect(f"{redirect('product_detail', product_id=product.id).url}?start_date={start_date}&end_date={end_date}")
+            
+    except ValueError:
+        # Invalid date format
+        messages.error(request, "ข้อมูลวันที่ไม่ถูกต้อง")
         return redirect('product_detail', product_id=product.id)
         
     # Use update_quantity=True to REPLACE the quantity instead of adding to it
@@ -389,6 +443,7 @@ def checkout(request):
 
     cart = Cart(request)
     if len(cart) == 0:
+        messages.warning(request, "ตะกร้าสินค้าว่างเปล่า กรุณาเลือกสินค้าก่อนทำการจอง")
         return redirect('equipment_catalog')
         
     if request.method == 'POST':
@@ -405,11 +460,30 @@ def checkout(request):
         try:
             start_dt = datetime.strptime(f"{start_date} {start_time}", "%Y-%m-%d %H:%M")
             end_dt = datetime.strptime(f"{end_date} {end_time}", "%Y-%m-%d %H:%M")
+
+            # Validate required fields
+            if not all([customer_name, customer_phone, customer_email]):
+                 raise ValueError("กรุณากรอกข้อมูลให้ครบถ้วน")
             
             # Validate stock availability
             is_valid, error = AvailabilityService.validate_cart(cart, start_dt, end_dt)
             if not is_valid:
-                return render(request, 'rentals/public/checkout.html', {'cart': cart, 'error': error})
+                # Calculate duration for re-render
+                delta = end_dt - start_dt
+                duration_days = max(1, delta.days + 1)
+                
+                context = {
+                    'cart': cart,
+                    'error': error,
+                    'duration_days': duration_days,
+                    'initial_start_date': start_date,
+                    'initial_end_date': end_date,
+                    'initial_name': customer_name,
+                    'initial_phone': customer_phone,
+                    'initial_email': customer_email,
+                    # Pass times back so they don't reset if we had fields for them (though currently hidden/derived)
+                }
+                return render(request, 'rentals/public/checkout.html', context)
             
             # Create booking using service
             from rentals.services.booking_service import BookingService
@@ -434,10 +508,19 @@ def checkout(request):
             
             return render(request, 'rentals/public/booking_success.html', {'booking': booking})
             
-        except ValueError:
-            # Handle Date parsing error
-            error = "รูปแบบวันที่หรือเวลาไม่ถูกต้อง"
-            return render(request, 'rentals/public/checkout.html', {'cart': cart, 'error': error})
+        except ValueError as e:
+            # Handle Validation error (Missing fields or Date parsing)
+            context = {
+                'cart': cart,
+                'error': str(e) if str(e) else "รูปแบบวันที่หรือเวลาไม่ถูกต้อง",
+                'duration_days': 1,
+                'initial_start_date': start_date,
+                'initial_end_date': end_date,
+                'initial_name': customer_name,
+                'initial_phone': customer_phone,
+                'initial_email': customer_email,
+            }
+            return render(request, 'rentals/public/checkout.html', context)
     
     # Pre-fill data for GET request
     context = {'cart': cart, 'today': timezone.now().date().isoformat()}
@@ -506,3 +589,60 @@ def profile_view(request):
         'bookings': bookings,
     }
     return render(request, 'rentals/public/profile.html', context)
+
+@login_required
+def booking_detail(request, booking_id):
+    """
+    หน้าแสดงรายละเอียดการจองแบบเต็ม (Full Page)
+    """
+    booking = get_object_or_404(Booking, id=booking_id, created_by=request.user)
+    
+    # Mock Bank Details (In real app, move to Settings or Model)
+    bank_details = {
+        'name': 'ธนาคารกสิกรไทย (KBANK)',
+        'account_name': 'บมจ. อสมท',
+        'account_number': '012-3-45678-9',
+        'branch': 'สาขาเซ็นทรัลพระราม 9'
+    }
+
+    context = {
+        'booking': booking,
+        'bank_details': bank_details
+    }
+    return render(request, 'rentals/public/booking_detail.html', context)
+
+@login_required
+@require_POST
+def upload_slip(request, booking_id):
+    """
+    Handle payment slip upload for a booking.
+    Transitions status: pending_deposit -> verification_pending
+    """
+    booking = get_object_or_404(Booking, id=booking_id, created_by=request.user)
+    
+    # Allow upload only if status is pending_deposit
+    # Strict flow: only pending_deposit (Admin must approve first)
+    allowed_statuses = ['pending_deposit']
+    
+    if booking.status not in allowed_statuses:
+        from django.contrib import messages
+        messages.error(request, "ไม่สามารถแจ้งชำระเงินได้ในสถานะนี้")
+        return redirect('booking_detail', booking_id=booking.id)
+        
+    payment_slip = request.FILES.get('payment_slip')
+    if payment_slip:
+        booking.payment_slip = payment_slip
+        booking.status = 'verification_pending'
+        booking.save()
+        
+        # Send Notification (Admin)
+        from rentals.services.notification_service import NotificationService
+        NotificationService.send_notification(booking, 'verification_pending')
+        
+        from django.contrib import messages
+        messages.success(request, f"อัปโหลดสลิปเรียบร้อยแล้ว (Booking #{booking.id}) เจ้าหน้าที่จะตรวจสอบยอดเงินและยืนยันสถานะเร็วๆ นี้")
+    else:
+        from django.contrib import messages
+        messages.error(request, "กรุณาเลือกไฟล์รูปภาพ")
+        
+    return redirect('booking_detail', booking_id=booking.id)

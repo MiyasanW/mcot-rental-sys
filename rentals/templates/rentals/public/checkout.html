@@ -1,205 +1,284 @@
 {% extends 'rentals/public/base.html' %}
 {% load humanize %}
+{% load custom_filters %}
 
 {% block title %}ยืนยันการจอง | MCOT Rental{% endblock %}
 
 {% block content %}
 <div class="bg-light min-vh-100 py-5">
     <div class="container">
-        <!-- Title -->
-        <div class="text-center mb-5">
-            <h2 class="fw-bold display-5 mb-2 text-dark">ยืนยันการจอง</h2>
-            <p class="text-muted lead">กรุณาตรวจสอบรายการและข้อมูลติดต่อของคุณ</p>
+        <!-- Header -->
+        <div class="d-flex align-items-center mb-5">
+            <h1 class="fw-bold display-6 mb-0">ยืนยัน<span class="text-primary">การจอง</span></h1>
+            <!-- Breadcrumb / Steps -->
+            <div class="ms-auto d-none d-md-block">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center text-success">
+                        <i class="fas fa-check-circle me-2"></i> <span class="fw-semibold">เลือกสินค้า</span>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted small"></i>
+                    <div class="d-flex align-items-center text-success">
+                        <i class="fas fa-check-circle me-2"></i> <span class="fw-semibold">ตะกร้า</span>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted small"></i>
+                    <div class="d-flex align-items-center text-primary">
+                        <span
+                            class="badge bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center"
+                            style="width: 24px; height: 24px;">3</span>
+                        <span class="fw-bold">ข้อมูล & ยืนยัน</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row g-5">
-            <!-- 1. Booking Form (Left) -->
+            <!-- Booking Form (Left) -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
                     <div class="card-header bg-white py-3 px-4 border-bottom">
-                        <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-user-circle me-2"></i>ข้อมูลผู้จอง</h5>
+                        <h5 class="fw-bold mb-0 text-dark"><i
+                                class="fas fa-user-circle me-2 text-primary"></i>ข้อมูลผู้ติดต่อ</h5>
                     </div>
-                    <div class="card-body p-4 bg-white">
+                    <div class="card-body p-4">
                         {% if error %}
-                        <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4 d-flex align-items-center"
+                        <div class="alert alert-danger py-3 px-3 rounded-3 mb-4 d-flex align-items-center shadow-sm"
                             role="alert">
                             <i class="fas fa-exclamation-circle fs-4 me-3"></i>
                             <div>
-                                <strong class="d-block">เกิดข้อผิดพลาด!</strong>
+                                <strong class="d-block">เกิดข้อผิดพลาด</strong>
                                 {{ error }}
                             </div>
                         </div>
                         {% endif %}
 
-                        <form method="POST" class="needs-validation" novalidate id="bookingForm">
+                        <form method="POST" action="" id="bookingForm" novalidate>
                             {% csrf_token %}
 
-                            <!-- User Info -->
-                            <div class="row g-3 mb-4">
-                                <div class="col-12">
-                                    <label for="customer_name"
-                                        class="form-label small fw-bold text-muted text-uppercase">ชื่อ-นามสกุล /
-                                        หน่วยงาน <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control bg-light border-0 py-3" id="customer_name"
-                                        name="customer_name" placeholder="ระบุชื่อผู้จองหรือหน่วยงาน" required
-                                        value="{{ initial_name|default:'' }}">
-                                    <div class="invalid-feedback">กรุณาระบุชื่อผู้จอง</div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="customer_phone"
-                                        class="form-label small fw-bold text-muted text-uppercase">เบอร์โทรศัพท์ <span
-                                            class="text-danger">*</span></label>
-                                    <input type="tel" class="form-control bg-light border-secondary py-3"
-                                        id="customer_phone" name="customer_phone" placeholder="08x-xxx-xxxx" required
-                                        value="{{ initial_phone|default:'' }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="customer_email"
-                                        class="form-label small fw-bold text-muted text-uppercase">อีเมล</label>
-                                    <input type="email" class="form-control bg-light border-secondary py-3"
-                                        id="customer_email" name="customer_email" placeholder="example@mcot.net"
-                                        value="{{ initial_email|default:'' }}">
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark mb-2">ชื่อ-นามสกุล / หน่วยงาน <span
+                                        class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="fas fa-user text-muted"></i></span>
+                                    <input type="text" name="customer_name" class="form-control border-start-0 ps-0"
+                                        placeholder="ระบุชื่อผู้ติดต่อ หรือชื่อหน่วยงาน"
+                                        value="{{ initial_name|default:'' }}" required>
                                 </div>
                             </div>
 
-                            <hr class="border-light my-4">
-
-                            <!-- Date Info -->
-                            <h5 class="fw-bold mb-3 text-primary"><i
-                                    class="far fa-calendar-alt me-2"></i>กำหนดการเช่า-คืน</h5>
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark mb-2">เบอร์โทรศัพท์ <span
+                                            class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0"><i
+                                                class="fas fa-phone text-muted"></i></span>
+                                        <input type="tel" name="customer_phone" class="form-control border-start-0 ps-0"
+                                            placeholder="08x-xxx-xxxx" value="{{ initial_phone|default:'' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark mb-2">อีเมล <span
+                                            class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0"><i
+                                                class="fas fa-envelope text-muted"></i></span>
+                                        <input type="email" name="customer_email"
+                                            class="form-control border-start-0 ps-0" placeholder="name@example.com"
+                                            value="{{ initial_email|default:'' }}" required>
+                                    </div>
+                                </div>
+                            </div>
 
                             <div
-                                class="p-3 bg-primary bg-opacity-10 rounded-3 mb-4 border border-primary border-opacity-25">
-                                <small class="text-primary fw-bold"><i class="fas fa-info-circle me-1"></i>
-                                    ระบบดึงวันที่ที่คุณเลือกไว้มาให้แล้วครับ</small>
+                                class="bg-primary bg-opacity-10 rounded-4 p-4 mb-4 border border-primary border-opacity-10">
+                                <h6 class="fw-bold text-primary mb-3"><i
+                                        class="far fa-calendar-alt me-2"></i>กำหนดการใช้งาน (Rental Period)</h6>
+                                <p class="small text-muted mb-3"><i class="fas fa-info-circle me-1"></i>
+                                    กรุณาระบุเวลาที่สะดวกเข้ามารับของและคืนของ (09:00 - 18:00)</p>
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label class="small text-muted mb-1 text-uppercase fw-bold">วันรับของ
+                                            (Pick-up)</label>
+                                        <div
+                                            class="bg-white rounded-3 p-2 border shadow-sm d-flex align-items-center mb-2">
+                                            <i class="fas fa-calendar-day text-secondary ms-2 me-2"></i>
+                                            <input type="text"
+                                                class="form-control border-0 bg-transparent p-0 small fw-bold text-dark"
+                                                value="{{ initial_start_date|default:'' }}" readonly>
+                                        </div>
+                                        <div class="bg-white rounded-3 p-2 border shadow-sm d-flex align-items-center">
+                                            <i class="far fa-clock text-secondary ms-2 me-2"></i>
+                                            <input type="time" name="start_time"
+                                                class="form-control border-0 bg-transparent p-0 small fw-bold text-dark"
+                                                value="09:00" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="small text-muted mb-1 text-uppercase fw-bold">วันคืนของ
+                                            (Return)</label>
+                                        <div
+                                            class="bg-white rounded-3 p-2 border shadow-sm d-flex align-items-center mb-2">
+                                            <i class="fas fa-calendar-check text-secondary ms-2 me-2"></i>
+                                            <input type="text"
+                                                class="form-control border-0 bg-transparent p-0 small fw-bold text-dark"
+                                                value="{{ initial_end_date|default:'' }}" readonly>
+                                        </div>
+                                        <div class="bg-white rounded-3 p-2 border shadow-sm d-flex align-items-center">
+                                            <i class="far fa-clock text-secondary ms-2 me-2"></i>
+                                            <input type="time" name="end_time"
+                                                class="form-control border-0 bg-transparent p-0 small fw-bold text-dark"
+                                                value="18:00" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Hidden inputs for form submission (Dates only) -->
+                                <input type="hidden" name="start_date" value="{{ initial_start_date|default:'' }}">
+                                <input type="hidden" name="end_date" value="{{ initial_end_date|default:'' }}">
                             </div>
 
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="start_date"
-                                        class="form-label small fw-bold text-muted text-uppercase">วันรับของ <span
-                                            class="text-danger">*</span></label>
-                                    <input type="date" class="form-control border-secondary" id="start_date"
-                                        name="start_date" min="{{ today }}" required
-                                        value="{{ initial_start_date|default:'' }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="start_time"
-                                        class="form-label small fw-bold text-muted text-uppercase">เวลารับของ</label>
-                                    <input type="time" class="form-control border-secondary" id="start_time"
-                                        name="start_time" value="09:00" required>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label for="end_date"
-                                        class="form-label small fw-bold text-muted text-uppercase">วันคืนของ <span
-                                            class="text-danger">*</span></label>
-                                    <input type="date" class="form-control border-secondary" id="end_date"
-                                        name="end_date" min="{{ today }}" required
-                                        value="{{ initial_end_date|default:'' }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="end_time"
-                                        class="form-label small fw-bold text-muted text-uppercase">เวลาคืนของ</label>
-                                    <input type="time" class="form-control border-secondary" id="end_time"
-                                        name="end_time" value="18:00" required>
-                                </div>
-                            </div>
-
-                            <!-- Hidden Submit Button (Controlled by Sticky Sidebar) -->
+                            <!-- Hidden Submit -->
                             <button type="submit" id="submitBtnHidden" class="d-none"></button>
                         </form>
                     </div>
                 </div>
+
+                <a href="{% url 'cart_detail' %}" class="btn btn-link text-decoration-none text-muted ps-0 hover-scale">
+                    <i class="fas fa-arrow-left me-2"></i>ย้อนกลับไปแก้ไขตะกร้า
+                </a>
             </div>
 
-            <!-- 2. Order Summary (Right - Sticky) -->
+            <!-- Summary (Right) -->
             <div class="col-lg-5">
-                <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top"
-                    style="top: 2rem; z-index: 100;">
-                    <div class="card-header bg-gradient-brand text-white py-3 position-relative"
-                        style="background: linear-gradient(135deg, #FF6600 0%, #FF9933 100%);">
-                        <h5 class="mb-0 fw-bold"><i class="fas fa-receipt me-2"></i>สรุปรายการ (Order Summary)</h5>
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 2rem;">
+                    <div
+                        class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0 text-dark">สรุปรายการจอง</h5>
+                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">{{ cart|length }}
+                            รายการ</span>
                     </div>
-                    <div class="card-body p-4 bg-white">
-                        <ul class="list-group list-group-flush mb-3">
+
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
                             {% for item in cart %}
-                            <li
-                                class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-bottom-dashed">
-                                <div class="d-flex align-items-center overflow-hidden">
-                                    <span class="badge bg-light text-dark border me-3 rounded-pill">{{ item.quantity }}x</span>
-                                    <div class="text-truncate">
-                                        <h6 class="my-0 fw-bold text-dark text-truncate">{{ item.product.name }}</h6>
-                                        <small class="text-muted">{{ item.product.category }}</small>
+                            <div class="list-group-item px-4 py-3 hover-bg-light transition-all">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-3 border bg-light me-3 flex-shrink-0 overflow-hidden shadow-sm"
+                                        style="width: 60px; height: 60px;">
+                                        {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" class="w-100 h-100 object-fit-cover">
+                                        {% else %}
+                                        <div
+                                            class="d-flex align-items-center justify-content-center w-100 h-100 text-muted">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <h6 class="mb-0 fw-bold text-dark text-truncate me-2"
+                                                style="max-width: 180px;">{{ item.product.name }}</h6>
+                                            {% with total=item.total_price|multiply:duration_days %}
+                                            <span class="fw-bold text-primary">฿{{ total|intcomma }}</span>
+                                            {% endwith %}
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span
+                                                class="small text-muted badge bg-white border rounded-pill px-2 py-1">x
+                                                {{ item.quantity }}</span>
+                                            {% with unit_price=item.price %}
+                                            <small class="text-muted" style="font-size: 0.8rem;">(฿{{
+                                                unit_price|intcomma }}/ชิ้น)</small>
+                                            {% endwith %}
+                                        </div>
                                     </div>
                                 </div>
-                                <span class="text-secondary fw-bold flex-shrink-0 ms-2">฿{{ item.total_price|intcomma }}</span>
-                            </li>
+                            </div>
                             {% endfor %}
+                        </div>
 
-                            <li
-                                class="list-group-item d-flex justify-content-between px-0 py-3 mt-2 bg-transparent border-top">
-                                <span class="text-muted">จำนวนวันเช่า</span>
-                                <strong class="fs-5 text-dark">{{ duration_days }} วัน</strong>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between px-0 py-3 bg-transparent">
-                                <span class="text-muted">รวมมูลค่าสินค้า (ต่อวัน)</span>
-                                <strong class="fs-5 text-dark">฿{{ cart.get_total_price|intcomma }}</strong>
-                            </li>
-                        </ul>
+                        <div class="bg-light p-4 border-top">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">ระยะเวลาเช่า</span>
+                                <span class="fw-semibold">{{ duration_days }} วัน</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end mt-3">
+                                <span class="fw-bold text-dark fs-5">ยอดรวมสุทธิ</span>
+                                <div class="text-end">
+                                    {% with grand_total=cart.get_total_price|multiply:duration_days %}
+                                    <h3 class="fw-bolder text-primary mb-0">฿{{ grand_total|intcomma }}</h3>
+                                    {% endwith %}
+                                </div>
+                            </div>
+                        </div>
 
-                        <button onclick="document.getElementById('submitBtnHidden').click()"
-                            class="w-100 btn btn-lg rounded-pill fw-bold shadow-sm text-uppercase py-3 btn-hover-scale text-white border-0 mb-3"
-                            style="background: linear-gradient(135deg, #FF6600 0%, #FF9933 100%); letter-spacing: 1px;">
-                            <i class="fas fa-check-circle me-2"></i> ยืนยันการจอง
-                        </button>
+                        <div class="p-4 bg-white">
+                            <div
+                                class="bg-warning bg-opacity-10 p-3 rounded-3 mb-4 border border-warning border-opacity-25">
+                                <div class="d-flex">
+                                    <i class="fas fa-info-circle text-warning mt-1 me-2 fs-5"></i>
+                                    <div>
+                                        <strong class="text-dark d-block mb-1">มัดจำ 30%</strong>
+                                        {% with deposit=cart.get_total_price|multiply:duration_days|multiply:0.3 %}
+                                        <span class="text-dark fs-5 fw-bold">฿{{ deposit|intcomma }}</span>
+                                        {% endwith %}
+                                        <p class="mb-0 small text-muted mt-1 text-danger"><i
+                                                class="fas fa-exclamation-circle me-1"></i> กรุณาชำระเงินภายในวันที่จอง
+                                            เพื่อยืนยันคิวและล็อคอุปกรณ์</p>
+                                    </div>
+                                </div>
+                            </div>
 
-                        <div class="text-center">
-                            <small class="text-muted">
-                                <i class="fas fa-lock me-1"></i> ข้อมูลของคุณปลอดภัย
-                            </small>
+                            <button onclick="document.getElementById('submitBtnHidden').click()"
+                                class="btn btn-primary w-100 btn-lg rounded-pill shadow-lg fw-bold py-3 hover-scale">
+                                ยืนยันการจอง <i class="fas fa-check-circle ms-2"></i>
+                            </button>
+                            <p class="text-center text-muted small mt-3 mb-0">
+                                <i class="fas fa-lock me-1"></i> ข้อมูลของท่านจะถูกเก็บเป็นความลับ
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
 
 <style>
-    .border-bottom-dashed {
-        border-bottom: 1px dashed #dee2e6 !important;
-    }
-
-    .btn-hover-scale {
+    .hover-scale {
         transition: transform 0.2s;
     }
 
-    .btn-hover-scale:hover {
+    .hover-scale:hover {
         transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(255, 102, 0, 0.2);
     }
 
-    .bg-gradient-brand {
-        background: linear-gradient(135deg, #FF6600 0%, #FF9933 100%);
+    .hover-bg-light:hover {
+        background-color: #f8f9fa;
+    }
+
+    .form-control:focus {
+        box-shadow: none;
+        border-color: var(--mcot-blue);
+    }
+
+    .input-group-text {
+        font-size: 1rem;
+    }
+
+    /* Custom Scrollbar */
+    .list-group::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .list-group::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 4px;
+    }
+
+    .object-fit-cover {
+        object-fit: cover;
     }
 </style>
-
-<script>
-    // Form Validation Logic
-    (function () {
-        'use strict'
-        var forms = document.querySelectorAll('.needs-validation')
-        Array.prototype.slice.call(forms)
-            .forEach(function (form) {
-                form.addEventListener('submit', function (event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault()
-                        event.stopPropagation()
-                    }
-                    form.classList.add('was-validated')
-                }, false)
-            })
-    })()
-</script>
 {% endblock %}

@@ -15,7 +15,7 @@ def inventory_dashboard(request):
         # 1. Direct BookingItems
         booking_items = BookingItem.objects.filter(
             product=product,
-            booking__status__in=['approved', 'active', 'pending_deposit', 'quotation_sent'], # Consider 'reserved' statuses
+            booking__status__in=['approved', 'active', 'pending_deposit'], # Consider 'reserved' statuses
             booking__end_time__gte=timezone.now() # Only future/current
         ).select_related('booking')
 

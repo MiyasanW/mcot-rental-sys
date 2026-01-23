@@ -43,15 +43,28 @@ class Cart:
         """
         product_ids = self.cart.keys()
         products = Product.objects.filter(id__in=product_ids)
-        cart = self.cart.copy()
+        
+        # Create a temporary local dictionary to avoid modifying self.cart
+        cart_data = self.cart.copy()
         
         for product in products:
-            cart[str(product.id)]['product'] = product
+            # We must NOT modify cart_data[str(product.id)] directly if it references self.cart's inner dicts
+            # So we iterate and build the response dynamically below
+            pass
 
-        for item in cart.values():
-            item['price'] = Decimal(item['price'])
-            item['total_price'] = item['price'] * item['quantity']
-            yield item
+        for product_id, item_data in cart_data.items():
+            # Get the product object
+            product = next((p for p in products if str(p.id) == product_id), None)
+            
+            if product:
+                # Create a completely new dictionary for the template/iteration
+                item = {
+                    'product': product,
+                    'quantity': item_data['quantity'],
+                    'price': Decimal(item_data['price']),
+                    'total_price': Decimal(item_data['price']) * item_data['quantity']
+                }
+                yield item
 
     def __len__(self):
         """

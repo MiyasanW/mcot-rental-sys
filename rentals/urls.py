@@ -31,11 +31,13 @@ urlpatterns = [
     path('register/', public_views.register_view, name='register'),
     path('terms/', public_views.terms_of_use, name='terms_of_use'),
     path('profile/', public_views.profile_view, name='profile'), # User Profile & History
+    path('profile/upload_slip/<int:booking_id>/', public_views.upload_slip, name='upload_slip'), # Upload Slip Action
+    path('booking/<int:booking_id>/', public_views.booking_detail, name='booking_detail'), # Booking Detail Page (New)
 
 
     # --- Staff & Admin Pages ---
-    path('staff/dashboard/', views.dashboard, name='staff_dashboard'),  # Explicitly named staff_dashboard
-    path('dashboard/', views.dashboard, name='dashboard'),  # Keep legacy for compatibility
+    # path('staff/dashboard/', views.dashboard, name='staff_dashboard'),  # DEPRECATED: Use Django Admin
+    # path('dashboard/', views.dashboard, name='dashboard'),  # DEPRECATED: Use Django Admin
     path('calendar/', views.calendar_view, name='calendar'),
     path('api/bookings/', views.booking_api, name='booking_api'),
     path('api/notifications/', views.get_notifications, name='get_notifications'),

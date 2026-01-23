@@ -101,21 +101,164 @@ def dashboard_callback(request, context):
     ]
     today_thai = f"วัน{today.strftime('%A')}ที่ {today.day} {thai_full_months[today.month-1]} {today.year + 543}"
 
+    # --- Fetch Recent Logs & Notifications (Migrated from Tags) ---
+    from rentals.models import Notification
+    unread_notifications = Notification.objects.filter(is_read=False).order_by('-created_at')[:5]
+
+    from django.contrib.admin.models import LogEntry
+    import json
+
+    raw_logs = LogEntry.objects.select_related('user', 'content_type').order_by('-action_time')[:10]
+    recent_logs = []
+    
+    for log in raw_logs:
+        message = ""
+        try:
+            data = json.loads(log.change_message)
+            if isinstance(data, list) and data:
+                actions = []
+                for item in data:
+                    if 'added' in item:
+                        actions.append("Created")
+                    elif 'changed' in item:
+                        fields = item['changed'].get('fields', [])
+                        actions.append(f"Changed: {', '.join(fields)}")
+                    elif 'deleted' in item:
+                        actions.append("Deleted")
+                message = "; ".join(actions)
+        except:
+            message = log.change_message or "Changed"
+            
+        recent_logs.append({
+            'user': log.user,
+            'object_repr': log.object_repr,
+            'action_time': log.action_time,
+            'is_addition': log.is_addition(),
+            'is_change': log.is_change(),
+            'is_deletion': log.is_deletion(),
+            'message': message
+        })
+    # Calculate Last Month Revenue for Growth
+    first_day_this_month = today.replace(day=1)
+    last_month_end = first_day_this_month - timedelta(days=1)
+    last_month_start = last_month_end.replace(day=1)
+    
+    revenue_last_month = 0
+    for booking in Booking.objects.filter(
+        start_time__date__gte=last_month_start,
+        start_time__date__lte=last_month_end,
+        status__in=['approved', 'completed']
+    ):
+        revenue_last_month += booking.calculate_total_price()
+
+    # Calculate Growth
+    if revenue_last_month > 0:
+        revenue_growth = ((revenue_this_month - revenue_last_month) / revenue_last_month) * 100
+    else:
+        revenue_growth = 100 if revenue_this_month > 0 else 0
+        
+    revenue_growth = round(revenue_growth, 1)
+    # Calculate Last Month Revenue for Growth
+    first_day_this_month = today.replace(day=1)
+    last_month_end = first_day_this_month - timedelta(days=1)
+    last_month_start = last_month_end.replace(day=1)
+    
+    revenue_last_month = 0
+    for booking in Booking.objects.filter(
+        start_time__date__gte=last_month_start,
+        start_time__date__lte=last_month_end,
+        status__in=['approved', 'completed']
+    ):
+        revenue_last_month += booking.calculate_total_price()
+
+    # Calculate Growth
+    if revenue_last_month > 0:
+        revenue_growth = ((revenue_this_month - revenue_last_month) / revenue_last_month) * 100
+    else:
+        revenue_growth = 100 if revenue_this_month > 0 else 0
+        
+    revenue_growth = round(revenue_growth, 1)
+    
+    # Pre-format Strings for Template (Safe Mode)
+    from django.contrib.humanize.templatetags.humanize import intcomma
+    rev_month_str = intcomma(revenue_this_month)
+    rev_last_month_str = intcomma(revenue_last_month)
+    book_month_str = str(bookings_this_month)
+    # -----------------------------------------------------------
+
+    # Prepare Clean Data for Template (Fix for Literal Rendering Issue)
+    bookings_pending_count = Booking.objects.filter(status='draft').count()
+    bookings_pending_text = f"{bookings_pending_count} รายการ"
+    recent_bookings_clean = []
+    
+    # Re-fetch with annotation to ensure we have item counts
+    recent_bookings_annotated = Booking.objects.select_related('created_by').annotate(
+        items_count=Count('items')
+    ).order_by('-created_at')[:10]
+
+    for b in recent_bookings_annotated:
+        # Resolve Customer Name
+        if b.created_by:
+            initial = b.created_by.first_name[:1] if b.created_by.first_name else b.created_by.username[:1]
+            name = b.created_by.first_name or b.created_by.username
+        else:
+            initial = "U"
+            name = "Unknown"
+
+        recent_bookings_clean.append({
+            'id': b.id,
+            'customer_initial': initial.upper(),
+            'customer_name': name.title(),
+            'date_str': b.start_time.strftime('%d %b %Y'),
+            'time_str': f"{b.start_time.strftime('%H:%M')} - {b.end_time.strftime('%H:%M')}",
+            'total_price': float(b.calculate_total_price()), # Send float for intcomma
+            'items_count': b.items_count,
+            'status': b.status,
+            'status_display': b.get_status_display(),
+            'change_url': f"/admin/rentals/booking/{b.id}/change/"
+        })
+
+    # Enhance Logs with simple strings
+    for log_item in recent_logs:
+        log_item['user_display'] = log_item['user'].username.title() if log_item['user'] else 'System'
+
     stats.update({
         'chart_labels': days,
         'chart_revenue': revenue_trend,
         'status_counts': status_counts,
         'today_thai': today_thai,
+        'recent_logs': recent_logs,
+        'unread_notifications': unread_notifications,
+        'recent_bookings_clean': recent_bookings_clean,
+        'bookings_pending_count': bookings_pending_count,
+        'bookings_pending_text': bookings_pending_text,
+        # Metrics for Cards
+        'revenue_last_month': revenue_last_month,
+        'revenue_growth': revenue_growth,
+        # Safe Strings
+        'rev_month_str': rev_month_str,
+        'rev_last_month_str': rev_last_month_str,
+        'book_month_str': book_month_str,
     })
     # ------------------------------------
     
     logger.warning(f"📊 Stats: {stats}")
-    logger.warning(f"📅 Recent bookings count: {len(list(recent_bookings))}")
     
     # Add data to context
     context.update({
         'stats': stats,
-        'recent_bookings': recent_bookings,
+        # Top-Level Variables for Cards (Fix Literal Tags)
+        'pending_count': bookings_pending_count,
+        'revenue_this_month': revenue_this_month,
+        'revenue_last_month': revenue_last_month,
+        'revenue_growth': revenue_growth,
+        'bookings_this_month': bookings_this_month,
+        'equipment_available': equipment_available,
+        'staff_active': staff_active,
+        # Pre-formatted Strings for Display
+        'rev_month_str': rev_month_str,
+        'rev_last_month_str': rev_last_month_str,
+        'book_month_str': book_month_str,
     })
     
     logger.warning(f"✅ Context updated. Keys: {context.keys()}")
@@ -226,12 +369,20 @@ def booking_api(request):
     for booking in bookings:
         # Determine color based on status
         color = '#3788d8' # Default blue
-        if booking.status == 'approved':
-            color = '#28a745' # Green
-        elif booking.status == 'draft':
-            color = '#ffc107' # Yellow/Orange for draft
+        
+        if booking.status == 'draft':
+            color = '#fbbf24' # Amber-400
+
+        elif booking.status == 'pending_deposit':
+            color = '#60a5fa' # Blue-400
+        elif booking.status == 'approved':
+            color = '#10b981' # Emerald-500
+        elif booking.status == 'active':
+            color = '#059669' # Emerald-600
         elif booking.status == 'completed':
-            color = '#6c757d' # Gray
+            color = '#9ca3af' # Gray-400
+        elif booking.status == 'problem':
+            color = '#ef4444' # Red-500
             
         # Get creator name (fallback to username if first_name is empty)
         creator_name = 'Unknown'
@@ -241,8 +392,14 @@ def booking_api(request):
         # ใช้ items.count() ถ้ามี หรือ equipment.count() ถ้ายังไม่ได้ใช้ BookingItem
         item_count = booking.items.count() or booking.equipment.count()
         title = f"{booking.customer_name} ({item_count} รายการ)"
-        if booking.created_by:
-             title += f" [โดย: {creator_name}]"
+        
+        # Get human readable status
+        status_display = booking.get_status_display()
+        
+        # Determine text color for readability
+        text_color = '#ffffff' # Default white
+        if booking.status in ['draft', 'pending_deposit']:
+            text_color = '#1f2937' # Dark gray for light backgrounds
             
         events.append({
             'title': title,
@@ -251,8 +408,11 @@ def booking_api(request):
             'url': f"/admin/rentals/booking/{booking.id}/change/",
             'backgroundColor': color,
             'borderColor': color,
+            'textColor': text_color,
             'extendedProps': {
-                'creator': creator_name
+                'creator': creator_name,
+                'status': status_display, # Send Thai label
+                'status_slug': booking.status
             }
         })
         
@@ -483,7 +643,7 @@ def inventory_dashboard(request):
         # Find bookings relevant to this product (for Ledger)
         booking_items = BookingItem.objects.filter(
             product=product,
-            booking__status__in=['approved', 'active', 'pending_deposit', 'quotation_sent'], 
+            booking__status__in=['approved', 'active', 'pending_deposit'], 
             booking__start_time__lte=target_end,
             booking__end_time__gte=target_start
         ).select_related('booking')
@@ -531,7 +691,7 @@ def inventory_dashboard(request):
         from django.db.models import Sum
         booked_qty_result = BookingItem.objects.filter(
              product=product,
-             booking__status__in=['approved', 'active', 'pending_deposit', 'quotation_sent'], # Include pending to be safe
+             booking__status__in=['approved', 'active', 'pending_deposit'], # Include pending to be safe
              # Overlap Logic: Booking Start <= Target End AND Booking End >= Target Start
              booking__start_time__lte=target_end,
              booking__end_time__gte=target_start

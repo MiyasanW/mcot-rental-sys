@@ -2,151 +2,282 @@
 {% load humanize %}
 {% load thai_date_tags %}
 
-{% block title %}โปรไฟล์ของฉัน | MCOT Rental System{% endblock %}
+{% block title %}บัญชีผู้ใช้ (My Account) | MCOT Enterprise{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <!-- Header Section -->
-    <div class="row mb-5 align-items-center">
-        <div class="col-lg-8">
-            <h1 class="display-5 fw-bold text-brand">สวัสดี, {{ user.first_name|default:user.username }} 👋</h1>
-            <p class="text-muted lead">จัดการข้อมูลส่วนตัวและดูประวัติการจองของคุณ</p>
+<style>
+    /* Corporate Enterprise Theme Override */
+    :root {
+        --corp-blue: #0047BA;
+        --corp-gold: #FFD700;
+        --corp-gray: #f4f6f9;
+        --corp-border: #dee2e6;
+    }
+
+    body {
+        background-color: var(--corp-gray);
+    }
+
+    .corp-header {
+        background-color: white;
+        border-bottom: 1px solid var(--corp-border);
+        padding: 1.5rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .corp-card {
+        background: white;
+        border: 1px solid var(--corp-border);
+        border-radius: 4px;
+        /* Minimal rounding */
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        /* Subtle shadow */
+    }
+
+    .corp-stat-card {
+        border-left: 4px solid var(--corp-blue);
+    }
+
+    .corp-stat-card.warning {
+        border-left-color: #ffc107;
+    }
+
+    .corp-stat-card.success {
+        border-left-color: #198754;
+    }
+
+    .table-corp thead th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid var(--corp-border);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: #495057;
+    }
+
+    .status-pill {
+        display: inline-block;
+        padding: 0.25em 0.8em;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 4px;
+        /* Boxy */
+    }
+
+    .status-pill.approved {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid #badbcc;
+    }
+
+    .status-pill.pending {
+        background-color: #fff3cd;
+        color: #664d03;
+        border: 1px solid #ffecb5;
+    }
+
+    .status-pill.active {
+        background-color: #cfe2ff;
+        color: #084298;
+        border: 1px solid #b6d4fe;
+    }
+
+    .status-pill.secondary {
+        background-color: #e2e3e5;
+        color: #41464b;
+        border: 1px solid #d3d6d8;
+    }
+
+    .btn-corp {
+        border-radius: 4px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    .breadcrumb-item a {
+        color: #6c757d;
+        text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+        color: var(--corp-blue);
+        font-weight: 600;
+    }
+</style>
+
+<!-- Corporate Header -->
+<div class="corp-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 small">
+                        <li class="breadcrumb-item"><a href="{% url 'home' %}">หน้าหลัก (Home)</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">บัญชีผู้ใช้ (My Account)</li>
+                    </ol>
+                </nav>
+                <h4 class="fw-bold text-dark mb-0">ภาพรวมบัญชี (Account Overview)</h4>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <div class="d-inline-block me-3">
+                    <span class="text-muted small">ผู้ใช้งาน:</span>
+                    <span class="text-dark fw-bold">{{ user.username }}</span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn btn-outline-secondary btn-sm btn-corp px-3">
+                    <i class="fas fa-sign-out-alt me-1"></i> ออกจากระบบ
+                </a>
+            </div>
         </div>
-        <div class="col-lg-4 text-lg-end">
-            <div class="card border-0 shadow-sm bg-light">
-                <div class="card-body d-flex align-items-center">
-                    <div class="bg-white rounded-circle p-3 shadow-sm me-3">
-                        <i class="fas fa-user-circle fa-2x text-primary"></i>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- KPI Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="corp-card corp-stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase mb-1 fw-bold">รายการจองทั้งหมด</p>
+                        <h3 class="mb-0 fw-bold text-dark">{{ bookings.count }}</h3>
                     </div>
-                    <div class="text-start">
-                        <p class="mb-0 text-muted small">บัญชีผู้ใช้</p>
-                        <h6 class="mb-0 fw-bold">{{ user.username }}</h6>
+                    <div class="text-primary bg-light p-2 rounded">
+                        <i class="fas fa-file-invoice fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="corp-card corp-stat-card warning p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase mb-1 fw-bold">รอตรวจสอบ / ชำระเงิน</p>
+                        <!-- Simple Loop Count logic inside template is generally avoided but ok for MVP if no context var -->
+                        <h3 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-clock text-warning"></i>
+                        </h3>
+                    </div>
+                    <div class="text-warning bg-light p-2 rounded">
+                        <i class="fas fa-exclamation-triangle fa-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="corp-card corp-stat-card success p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase mb-1 fw-bold">อนุมัติแล้ว (พร้อมรับ)</p>
+                        <h3 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-check text-success"></i>
+                        </h3>
+                    </div>
+                    <div class="text-success bg-light p-2 rounded">
+                        <i class="fas fa-check-square fa-lg"></i>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Booking History Section -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header bg-white p-4 border-bottom">
+    <!-- Data Table -->
+    <div class="corp-card">
+        <div class="card-header bg-white py-3 px-3 border-bottom">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-warning"></i>ประวัติการจองของฉัน</h5>
-                <span class="badge bg-light text-dark border">{{ bookings.count }} รายการ</span>
+                <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-table me-2 text-secondary"></i>รายการจองล่าสุด
+                    (Recent Bookings)</h6>
+                <div class="input-group input-group-sm w-auto">
+                    <span class="input-group-text bg-light"><i class="fas fa-filter text-muted"></i></span>
+                    <select class="form-select border-start-0" style="max-width: 150px;">
+                        <option>ทั้งหมด</option>
+                        <option>รออนุมัติ</option>
+                        <option>อนุมัติแล้ว</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="card-body p-0">
-            {% if bookings %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light text-secondary">
-                        <tr>
-                            <th class="ps-4 py-3">รหัสการจอง</th>
-                            <th class="py-3">รายการที่จอง</th>
-                            <th class="py-3">วันที่ใช้งาน</th>
-                            <th class="py-3">สถานะ</th>
-                            <th class="py-3 text-end pe-4">ดำเนินการ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for booking in bookings %}
-                        <tr>
-                            <td class="ps-4 fw-bold text-brand">#{{ booking.id }}</td>
-                            <td>
-                                <span class="d-block fw-bold text-dark">{{ booking.items.count }} รายการ</span>
-                                <small class="text-muted">สร้างเมื่อ {{ booking.created_at|thai_date }}</small>
-                            </td>
-                            <td>
-                                <div class="d-flex flex-column">
-                                    <span class="text-dark"><i class="far fa-calendar-alt me-1 text-muted"></i> {{ booking.start_time|thai_date }}</span>
-                                    <small class="text-muted ms-3">{{ booking.start_time|time:"H:i" }} - {{ booking.end_time|time:"H:i" }}</small>
-                                </div>
-                            </td>
-                            <td>
-                                {% if booking.status == "approved" %}
-                                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i>อนุมัติแล้ว</span>
-                                {% elif booking.status == "pending" or booking.status == "draft" %}
-                                <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i>รอตรวจสอบ</span>
-                                {% elif booking.status == "completed" %}
-                                <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill"><i class="fas fa-flag-checkered me-1"></i>เสร็จสิ้น</span>
-                                {% else %}
-                                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill"><i class="fas fa-times-circle me-1"></i>ยกเลิก/ปฏิเสธ</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-end pe-4">
-                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking.id }}">
-                                    รายละเอียด
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Modal Detail -->
-                        <div class="modal fade" id="bookingModal{{ booking.id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content border-0 shadow-lg rounded-4">
-                                    <div class="modal-header border-bottom-0 pb-0">
-                                        <h5 class="modal-title fw-bold">รายละเอียดการจอง #{{ booking.id }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body pt-2">
-                                        <hr class="my-3 opacity-25">
-                                        
-                                        <h6 class="fw-bold mb-3 text-secondary">รายการอุปกรณ์</h6>
-                                        <ul class="list-group list-group-flush mb-4 rounded-3 border">
-                                            {% for item in booking.items.all %}
-                                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="bg-light rounded p-2 me-3 text-center" style="width: 40px; height: 40px;">
-                                                        <i class="fas fa-box text-secondary"></i>
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="mb-0 small fw-bold">{{ item.product.name }}</h6>
-                                                        <small class="text-muted">x{{ item.quantity }} ชิ้น</small>
-                                                    </div>
-                                                </div>
-                                                {% if item.price_at_booking %}
-                                                <span class="text-dark fw-bold">{{ item.total_price|intcomma }} บาท</span>
-                                                {% else %}
-                                                <span class="text-muted small">รอประเมินราคา</span>
-                                                {% endif %}
-                                            </li>
-                                            {% endfor %}
-                                        </ul>
-                                        
-                                        <!-- Footer Info -->
-                                        {% if booking.status == "approved" %}
-                                        <div class="alert alert-success d-flex align-items-center" role="alert">
-                                            <i class="fas fa-info-circle fa-lg me-3"></i>
-                                            <div>
-                                                <small class="fw-bold d-block">คำแนะนำ</small>
-                                                <small>กรุณานำบัตรประชาชนมาติดต่อรับของตามวันที่กำหนด</small>
-                                            </div>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                    <div class="modal-footer border-top-0 pt-0">
-                                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">ปิด</button>
-                                    </div>
-                                </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-corp mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3" style="width: 15%;">เลขที่เอกสาร</th>
+                        <th style="width: 15%;">วันที่จอง</th>
+                        <th style="width: 25%;">ระยะเวลาเช่า</th>
+                        <th style="width: 10%;">จำนวน</th>
+                        <th style="width: 15%;" class="text-end">ยอดรวม (บาท)</th>
+                        <th style="width: 10%;" class="text-center">สถานะ</th>
+                        <th style="width: 10%;" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td class="ps-3">
+                            <a href="{% url 'booking_detail' booking.id %}"
+                                class="fw-bold text-primary text-decoration-none font-monospace">
+                                #{{ booking.id }}
+                            </a>
+                        </td>
+                        <td class="small text-secondary">{{ booking.created_at|thai_date }}</td>
+                        <td>
+                            <div class="small">
+                                <span class="fw-bold text-dark">{{ booking.start_time|thai_date_short }}</span>
+                                <i class="fas fa-arrow-right mx-1 text-muted" style="font-size: 0.7em;"></i>
+                                <span class="fw-bold text-dark">{{ booking.end_time|thai_date_short }}</span>
                             </div>
-                        </div>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">{{ booking.items.count }}</span></td>
+                        <td class="text-end fw-bold text-dark">{{ booking.calculate_total_price|intcomma }}</td>
+                        <td class="text-center">
+                            {% if booking.status == 'approved' or booking.status == 'active' %}
+                            <span class="status-pill approved">อนุมัติ</span>
+                            {% elif booking.status == 'pending_deposit' %}
+                            <span class="status-pill pending">รอชำระเงิน</span>
+                            {% elif booking.status == 'verification_pending' %}
+                            <span class="status-pill active">รอตรวจสอบ</span>
+                            {% elif booking.status == 'completed' %}
+                            <span class="status-pill secondary">เสร็จสิ้น</span>
+                            {% else %}
+                            <span class="status-pill secondary">{{ booking.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'booking_detail' booking.id %}"
+                                class="btn btn-sm btn-outline-primary btn-corp py-1 px-2">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            ไม่พบรายการข้อมูล (No Data Found)
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white border-top py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">แสดง {{ bookings.count }} รายการล่าสุด</small>
+
+                <!-- Mock Pagination for UI -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                    </ul>
+                </nav>
             </div>
-            {% else %}
-            <!-- Empty State -->
-            <div class="text-center py-5">
-                <div class="mb-3">
-                    <i class="fas fa-clipboard-list fa-4x text-light"></i>
-                </div>
-                <h5 class="text-muted">ยังไม่มีประวัติการจอง</h5>
-                <p class="text-secondary small mb-4">เลือกดูอุปกรณ์ที่คุณสนใจแล้วเริ่มจองได้เลย</p>
-                <a href="{% url "equipment_catalog" %}" class="btn btn-brand rounded-pill px-4 shadow-sm">
-                    <i class="fas fa-search me-2"></i>ดูรายการอุปกรณ์
-                </a>
-            </div>
-            {% endif %}
         </div>
     </div>
 </div>

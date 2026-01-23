@@ -1,6 +1,7 @@
 {% extends 'rentals/public/base.html' %}
 {% load humanize %}
 {% load static %}
+{% load custom_filters %}
 
 {% block title %}จองสำเร็จ | MCOT Rental{% endblock %}
 
@@ -15,7 +16,9 @@
                 <i class="fas fa-check fa-4x"></i>
             </div>
             <h1 class="fw-bold display-5 text-dark mb-2">ส่งคำขอจองสำเร็จ!</h1>
-            <p class="text-muted fs-5">รหัสการจอง (Booking ID): <span class="text-primary fw-bold">#{{ booking.id }}</span></p>
+            <p class="text-muted fs-5">รหัสการจอง (Booking ID): <span class="text-primary fw-bold">#
+                    {{ booking.id }}
+                </span></p>
             <p class="text-muted">ขอบคุณที่เลือกใช้บริการ MCOT Rental เจ้าหน้าที่จะติดต่อกลับเพื่อยืนยันคิวภายใน 24 ชม.
             </p>
         </div>
@@ -30,10 +33,55 @@
                     <div
                         class="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
                         <h5 class="mb-0 fw-bold"><i class="fas fa-file-invoice me-2"></i>รายละเอียดการจอง</h5>
-                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> {{ booking.get_status_display }}</span>
+                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>
+                            {{ booking.get_status_display }}
+                        </span>
                     </div>
 
                     <div class="card-body p-4">
+
+                        <!-- Payment Alert (Premium Design) -->
+                        <div class="card border-0 bg-primary bg-opacity-10 mb-4 overflow-hidden position-relative">
+                            <div class="card-body p-4 position-relative" style="z-index: 1;">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 d-none d-sm-block">
+                                        <div class="bg-white text-primary rounded-circle p-3 shadow-sm d-flex align-items-center justify-content-center"
+                                            style="width: 60px; height: 60px;">
+                                            <i class="fas fa-wallet fa-2x"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-sm-4">
+                                        <h5 class="fw-bold text-dark mb-2">ขั้นตอนยืนยันการจอง (Next Steps)</h5>
+                                        <p class="text-secondary mb-3">ระบบได้รับคำขอแล้ว เพื่อยืนยันคิวอุปกรณ์
+                                            โปรดดำเนินการดังนี้:</p>
+
+                                        <div
+                                            class="d-flex align-items-center bg-white rounded-3 p-3 shadow-sm mb-2 border border-primary border-opacity-25">
+                                            <span class="badge bg-danger rounded-pill px-3 py-2 me-3">ขั้นตอนที่
+                                                1</span>
+                                            <div>
+                                                <span
+                                                    class="d-block text-muted small fw-bold text-uppercase">ชำระค่ามัดจำ
+                                                    (30%)</span>
+                                                <span class="fw-bolder fs-4 text-danger">
+                                                    ฿
+                                                    {{ booking.calculate_total_price|multiply:0.3|intcomma }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex align-items-center mt-3 text-muted small">
+                                            <i class="fas fa-clock text-warning me-2 fs-5"></i>
+                                            <span>โปรดชำระเงินภายใน <strong class="text-dark">วันนี้</strong>
+                                                เพื่อรักษาสิทธิ์คิวการจองของท่าน</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Decorative Circle -->
+                            <div class="position-absolute top-0 end-0 bg-white opacity-25 rounded-circle me-n4 mt-n4"
+                                style="width: 150px; height: 150px;"></div>
+                        </div>
 
                         <!-- Customer & Date Info -->
                         <div class="row g-4 mb-4">
@@ -81,12 +129,16 @@
                                         <div class="mb-3">
                                             <span class="d-block text-success fw-bold small">วันรับของ (Start)</span>
                                             <span class="fw-bold">{{ booking.start_time|date:"d M Y" }}</span>
-                                            <span class="badge bg-light text-dark ms-2">{{ booking.start_time|date:"H:i"}}</span>
+                                            <span class="badge bg-light text-dark ms-2">
+                                                {{ booking.start_time|date:"H:i" }}
+                                            </span>
                                         </div>
                                         <div>
                                             <span class="d-block text-danger fw-bold small">วันคืนของ (End)</span>
                                             <span class="fw-bold">{{ booking.end_time|date:"d M Y" }}</span>
-                                            <span class="badge bg-light text-dark ms-2">{{ booking.end_time|date:"H:i"}}</span>
+                                            <span class="badge bg-light text-dark ms-2">
+                                                {{ booking.end_time|date:"H:i" }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -94,6 +146,44 @@
                         </div>
 
                         <hr class="border-light my-4">
+
+                        <!-- Studio List (if any) -->
+                        {% if booking.studios.all %}
+                        <h6 class="text-uppercase text-muted fw-bold small mb-3">
+                            <i class="fas fa-warehouse me-2"></i>สตูดิโอที่จอง
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            {% for studio in booking.studios.all %}
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-light rounded-4 overflow-hidden h-100">
+                                    <div class="row g-0 align-items-center">
+                                        <div class="col-4">
+                                            {% if studio.image %}
+                                            <img src="{{ studio.image.url }}" class="w-100 h-100 object-fit-cover"
+                                                style="min-height: 100px;" alt="{{ studio.name }}">
+                                            {% else %}
+                                            <div class="bg-secondary bg-opacity-25 d-flex align-items-center justify-content-center"
+                                                style="min-height: 100px;">
+                                                <i class="fas fa-warehouse fa-2x text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-8 p-3">
+                                            <h6 class="fw-bold mb-1 text-dark">
+                                                {{ studio.name }}
+                                            </h6>
+                                            <div class="d-flex align-items-baseline">
+                                                <span class="text-primary fw-bold">฿{{ studio.daily_rate|intcomma
+                                                    }}</span>
+                                                <span class="text-muted small ms-1">/ วัน</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
 
                         <!-- Item List -->
                         <h6 class="text-uppercase text-muted fw-bold small mb-3">รายการอุปกรณ์ที่จอง</h6>
@@ -121,21 +211,27 @@
                                                     {% else %}
                                                     <div
                                                         class="w-100 h-100 bg-light d-flex align-items-center justify-content-center text-muted small">
-                                                        <i class="fas fa-image"></i></div>
+                                                        <i class="fas fa-image"></i>
+                                                    </div>
                                                     {% endif %}
                                                 </div>
                                                 <div>
                                                     <!-- Use booking-snapshot product name if possible, or live relation -->
                                                     <h6 class="fw-bold text-dark mb-0 text-truncate"
                                                         style="max-width: 200px;">{{ item.product.name }}</h6>
-                                                    <small class="text-muted">{{ item.product.category|default:"อุปกรณ์"}}</small>
+                                                    <small class="text-muted">
+                                                        {{ item.product.category|default:"อุปกรณ์" }}
+                                                    </small>
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="text-center py-3">฿{{ item.price_at_booking|intcomma }}</td>
                                         <td class="text-center py-3"><span
-                                                class="badge bg-light text-dark border rounded-pill px-3">x{{ item.quantity }}</span></td>
-                                        <td class="text-end pe-3 py-3 fw-bold text-dark">฿{{ item.total_price|intcomma}}</td>
+                                                class="badge bg-light text-dark border rounded-pill px-3">x
+                                                {{ item.quantity }}
+                                            </span></td>
+                                        <td class="text-end pe-3 py-3 fw-bold text-dark">฿{{ item.total_price|intcomma}}
+                                        </td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -155,7 +251,9 @@
                                     <div
                                         class="d-flex justify-content-between justify-content-md-end align-items-center mb-1">
                                         <span class="text-muted me-3">รวมมูลค่าสินค้า (ต่อวัน)</span>
-                                        <span class="fw-bold">฿{{ booking.calculate_total_price_per_day|default:"0"|intcomma }}</span>
+                                        <span class="fw-bold">฿
+                                            {{ booking.calculate_total_price_per_day|default:"0"|intcomma }}
+                                        </span>
                                         <!-- Note: calculate_total_price_per_day needs valid method or loop. 
                                              Let's allow Jinja sum or custom logic. For now, rely on manual sum if View doesn't pass it.
                                              Actually, booking.calculate_total_price returns TOTAL (days * daily). 
@@ -164,7 +262,9 @@
                                     <div
                                         class="d-flex justify-content-between justify-content-md-end align-items-center">
                                         <span class="fw-bold fs-5 me-3 text-dark">ยอดรวม (โดยประมาณ)</span>
-                                        <span class="fw-bolder fs-3 text-primary">฿{{ booking.calculate_total_price|intcomma }}</span>
+                                        <span class="fw-bolder fs-3 text-primary">฿
+                                            {{ booking.calculate_total_price|intcomma }}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -178,8 +278,11 @@
                     <a href="{% url 'public_home' %}"
                         class="btn btn-outline-secondary rounded-pill px-4 mx-2 fw-bold"><i
                             class="fas fa-home me-2"></i>กลับหน้าแรก</a>
+                    <a href="{% url 'profile' %}"
+                        class="btn btn-outline-primary rounded-pill px-4 mx-2 fw-bold hover-scale"><i
+                            class="fas fa-list-alt me-2"></i>ดูรายการจอง / แจ้งโอน</a>
                     <a href="javascript:window.print()"
-                        class="btn btn-primary rounded-pill px-5 py-3 mx-2 fw-bold shadow-sm hover-scale"><i
+                        class="btn btn-light rounded-pill px-4 mx-2 fw-bold shadow-sm hover-scale"><i
                             class="fas fa-print me-2"></i>พิมพ์รายละเอียด</a>
                 </div>
             </div>

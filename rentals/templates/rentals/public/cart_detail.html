@@ -1,5 +1,6 @@
 {% extends 'rentals/public/base.html' %}
 {% load humanize %}
+{% load custom_filters %}
 
 {% block title %}ตะกร้าสินค้า | MCOT Rental{% endblock %}
 
@@ -70,8 +71,9 @@
                                         {% endif %}
                                     </div>
                                     <div>
-                                        <small class="text-primary fw-bold text-uppercase" style="font-size: 0.7rem;">{{
-                                            item.product.category }}</small>
+                                        <small class="text-primary fw-bold text-uppercase" style="font-size: 0.7rem;">
+                                            {{ item.product.category|get_category_label }}
+                                        </small>
                                         <h6 class="fw-bold text-dark mb-1">{{ item.product.name }}</h6>
                                         <small class="text-muted">ราคาต่อชิ้น: ฿{{ item.price|intcomma }}</small>
                                     </div>
@@ -87,7 +89,10 @@
                                 <!-- Total & Remove -->
                                 <div
                                     class="col-md-3 text-md-end d-flex align-items-center justify-content-md-end justify-content-between">
-                                    <span class="fw-bold text-dark fs-5 me-3">฿{{ item.total_price|intcomma }}</span>
+                                    <span class="fw-bold text-dark fs-5 me-3">
+                                        ฿
+                                        {{ item.total_price|multiply:duration_days|intcomma }}
+                                    </span>
                                     <a href="{% url 'cart_remove' item.product.id %}"
                                         class="btn btn-icon-danger btn-sm rounded-circle" data-bs-toggle="tooltip"
                                         title="ลบรายการ">
@@ -115,7 +120,10 @@
 
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">ยอดรวมสินค้า ({{ cart|length }} รายการ)</span>
-                            <span class="fw-bold">฿{{ cart.get_total_price|intcomma }}</span>
+                            <span class="fw-bold">
+                                ฿
+                                {{ cart.get_total_price|multiply:duration_days|intcomma }}
+                            </span>
                         </div>
                         <div class="d-flex justify-content-between mb-4">
                             <span class="text-muted">ระยะเวลาเช่า</span>
@@ -133,8 +141,46 @@
                         <div class="d-flex justify-content-between align-items-end mb-4">
                             <span class="fw-bold fs-5">ยอดรวมสุทธิ</span>
                             <div class="text-end">
-                                <h3 class="fw-bolder text-primary mb-0">฿{{ cart.get_total_price|intcomma }}</h3>
-                                <small class="text-muted" style="font-size: 0.8rem;">(ราคาต่อวัน)</small>
+                                <h3 class="fw-bolder text-primary mb-0">
+                                    ฿
+                                    {{ cart.get_total_price|multiply:duration_days|intcomma }}
+                                </h3>
+                                <small class="text-muted" style="font-size: 0.8rem;">(ราคารวม {{ duration_days }}
+                                    วัน)</small>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-primary bg-opacity-10 p-3 rounded-3 mb-3 position-relative overflow-hidden border border-primary border-opacity-10">
+                            <div class="position-relative" style="z-index: 1;">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-info-circle text-primary me-2"></i>
+                                    <strong class="text-dark">เงื่อนไขการสำรองคิว (Reservation Terms)</strong>
+                                </div>
+                                <ul class="list-unstyled small mb-0 ms-1 text-secondary">
+                                    <li class="mb-2 d-flex align-items-start">
+                                        <div class="bg-white rounded-circle p-1 me-2 shadow-sm d-flex align-items-center justify-content-center"
+                                            style="width: 20px; height: 20px;">
+                                            <span class="fw-bold text-primary" style="font-size: 10px;">1</span>
+                                        </div>
+                                        <div>
+                                            <span>กรุณาชำระค่ามัดจำ 30%</span>
+                                            <span class="d-block text-danger fw-bolder mt-1">
+                                                (ยอดชำระ ฿
+                                                {{ cart.get_total_price|multiply:duration_days|multiply:0.3|intcomma }}
+                                                )
+                                            </span>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                        <div class="bg-white rounded-circle p-1 me-2 shadow-sm d-flex align-items-center justify-content-center"
+                                            style="width: 20px; height: 20px;">
+                                            <span class="fw-bold text-warning" style="font-size: 10px;">2</span>
+                                        </div>
+                                        <span>โปรดชำระภายใน <strong class="text-dark">วันนี้</strong>
+                                            เพื่อรักษาสิทธิ์</span>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
 

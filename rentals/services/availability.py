@@ -52,7 +52,7 @@ class AvailabilityService:
         # 2. Status is NOT 'draft' (Approved/Active etc)
         
         status_filter = Q(booking__status='draft', booking__created_at__gte=expiry_time) | \
-                        Q(booking__status__in=['quotation_sent', 'pending_deposit', 'approved', 'active'])
+                        Q(booking__status__in=['pending_deposit', 'approved', 'active'])
         
         query = status_filter & \
                 Q(product=product) & \
@@ -72,21 +72,10 @@ class AvailabilityService:
         
         Formula: Total Stock - Max(Booked Quantity in overlap)
         
-        **Cached for 60 seconds** to prevent DB spam.
+        **Real-time check** (Cache removed to prevent race conditions).
         """
-        cache_key = f"avail_{product.id}_{start_time.strftime('%Y%m%d%H%M')}_{end_time.strftime('%Y%m%d%H%M')}"
-        if exclude_booking_id:
-            cache_key += f"_ex{exclude_booking_id}"
-            
-        cached_val = cache.get(cache_key)
-        if cached_val is not None:
-             return cached_val
-             
         booked_qty = AvailabilityService.get_booked_quantity(product, start_time, end_time, exclude_booking_id)
         available = max(0, product.quantity - booked_qty)
-        
-        # Set Cache
-        cache.set(cache_key, available, 60)
         
         return available
 
@@ -134,7 +123,7 @@ class AvailabilityService:
                                   (False, ConflictingBooking) if overlapping.
         """
         # Statuses that block resources
-        blocking_statuses = ['approved', 'active', 'quotation_sent', 'pending_deposit'] 
+        blocking_statuses = ['approved', 'active', 'pending_deposit', 'verification_pending'] 
         
         query = Q(status__in=blocking_statuses) & \
                 Q(start_time__lt=end_time) & \

@@ -136,7 +136,8 @@
                                     {% if start_date and end_date %}
                                     {% if item.calculated_remaining > 0 %}
                                     <span class="badge bg-white text-success shadow-sm rounded-pill px-3 py-2 border">
-                                        <i class="fas fa-check-circle me-1"></i>ว่าง {{ item.calculated_remaining|add:"0" }}
+                                        <i class="fas fa-check-circle me-1"></i>ว่าง
+                                        {{ item.calculated_remaining|add:"0" }}
                                     </span>
                                     {% else %}
                                     <span class="badge bg-white text-danger shadow-sm rounded-pill px-3 py-2 border">
@@ -145,7 +146,8 @@
                                     {% endif %}
                                     {% else %}
                                     <span class="badge bg-white text-success shadow-sm rounded-pill px-3 py-2 border">
-                                        <i class="fas fa-box me-1"></i>พร้อมเช่า {{ item.quantity }}
+                                        <i class="fas fa-box me-1"></i>พร้อมเช่า
+                                        {{ item.quantity }}
                                     </span>
                                     {% endif %}
                                     {% else %}
@@ -161,13 +163,16 @@
                                         {{ item.category|get_category_label }}
                                     </small>
                                 </div>
-                                <h5 class="fw-bold text-dark mb-1 flex-grow-1 line-clamp-2" style="height: 3rem;">{{ item.name }}</h5>
+                                <h5 class="fw-bold text-dark mb-1 flex-grow-1 line-clamp-2" style="height: 3rem;">
+                                    {{ item.name }}
+                                </h5>
 
                                 <div class="d-flex align-items-end justify-content-between mt-3">
                                     <div>
                                         <small class="text-muted d-block" style="font-size: 0.8rem;">ราคาเช่า</small>
-                                        <span class="fw-bold fs-5 text-dark">฿{{ item.price|intcomma }}</span><small
-                                            class="text-muted">/วัน</small>
+                                        <span class="fw-bold fs-5 text-dark">
+                                            ฿{{ item.price|intcomma }}
+                                        </span><small class="text-muted">/วัน</small>
                                     </div>
                                     <a href="{% url 'product_detail' item.id %}{% if start_date %}?start_date={{ start_date }}&end_date={{ end_date }}{% endif %}"
                                         class="btn btn-light rounded-circle btn-icon shadow-sm hover-bg-primary text-dark stretched-link">
@@ -244,6 +249,39 @@
             }
         }
     }
+
+    // Date Constraints Logic
+    document.addEventListener("DOMContentLoaded", function () {
+        const startInput = document.querySelector('input[type="date"][name="start_date"]');
+        const endInput = document.querySelector('input[type="date"][name="end_date"]');
+
+        if (startInput && endInput) {
+            const today = new Date().toISOString().split('T')[0];
+
+            // 1. Set Min Date for Start Date (Today)
+            startInput.setAttribute('min', today);
+
+            // 2. Function to sync End Date
+            function updateEndDateConstraints() {
+                const startDate = startInput.value;
+                if (startDate) {
+                    endInput.setAttribute('min', startDate);
+                    // If current End Date is before new Start Date, reset it
+                    if (endInput.value && endInput.value < startDate) {
+                        endInput.value = startDate;
+                    }
+                } else {
+                    endInput.setAttribute('min', today);
+                }
+            }
+
+            // 3. Event Listeners
+            startInput.addEventListener('change', updateEndDateConstraints);
+
+            // 4. Initial Run
+            updateEndDateConstraints();
+        }
+    });
 </script>
 
 <style>

@@ -11,7 +11,7 @@ from django.db import models # Fix missing import
 from .models import Staff, Equipment, Studio, Booking, IssueReport, Product, BookingItem, Package, PackageItem, Notification
 
 from .forms import BookingAdminForm, EquipmentAdminForm, StudioAdminForm, StaffAdminForm  # Forms ปรับแต่ง
-from .services.notify import send_line_notify # Integrity Service
+from .services.notification_service import NotificationService # Integrity Service
 
 
 
@@ -390,7 +390,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
     search_fields = ['customer_name', 'customer_phone', 'customer_email', 'id']
     ordering = ['-created_at']
     autocomplete_fields = ['equipment', 'studios', 'staff']
-    readonly_fields = ['status_progress', 'quick_actions', 'booking_summary', 'created_info', 'created_by', 'issue_alert', 'payment_slip_preview', 'created_at', 'updated_at']
+    readonly_fields = ['status_progress', 'quick_actions', 'booking_summary', 'studio_display', 'created_info', 'created_by', 'issue_alert', 'payment_slip_preview', 'created_at', 'updated_at']
     
     def issue_alert(self, obj):
         issues = obj.get_issues()
@@ -424,8 +424,8 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
             'classes': ('tab',), # Tab 2
         }),
         ('📦 จัดของ/ระบุ Serial (Fulfillment)', {
-            'fields': ('equipment', 'studios', 'staff'),
-            'description': '⚠️ เลือก Serial Number ของอุปกรณ์ที่จะให้ลูกค้าที่นี่',
+            'fields': ('studio_display', 'studios', 'equipment', 'staff'),
+            'description': '⚠️ เลือก Serial Number ของอุปกรณ์และสตูดิโอที่จะให้ลูกค้าที่นี่',
             'classes': ('tab',), # Tab 3
         }),
         ('⚙️ ระบบ (System)', {
@@ -440,6 +440,14 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
     def save_model(self, request, obj, form, change):
         if not obj.created_by:
             obj.created_by = request.user
+            
+        # Notification Logic (Detect Status Change)
+        if 'status' in form.changed_data:
+            if obj.status == 'pending_deposit':
+                NotificationService.send_notification(obj, 'pending_deposit')
+            elif obj.status == 'approved':
+                NotificationService.send_notification(obj, 'approved')
+                
         super().save_model(request, obj, form, change)
     
     def has_add_permission_for_related(self, request, obj=None):
@@ -497,7 +505,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         # Define styles for each status (Background, Text Color)
         styles = {
             'draft': ('#e5e7eb', '#374151'),          # Gray-200, Gray-700
-            'quotation_sent': ('#fef3c7', '#92400e'), # Yellow-100, Yellow-800
+            'cancelled': ('#ef4444', '#7f1d1d'), # Red
             'pending_deposit': ('#ffedd5', '#9a3412'),# Orange-100, Orange-800
             'approved': ('#dcfce7', '#166534'),       # Green-100, Green-800
             'active': ('#dbeafe', '#1e40af'),         # Blue-100, Blue-800
@@ -529,7 +537,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
 
     def status_progress(self, obj):
         """แถบความคืบหน้าของสถานะ (Modern Stepper)"""
-        steps = ['draft', 'quotation_sent', 'pending_deposit', 'approved', 'active', 'completed']
+        steps = ['draft', 'pending_deposit', 'verification_pending', 'approved', 'active', 'completed']
         try:
             current_index = steps.index(obj.status)
         except ValueError:
@@ -626,10 +634,13 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         
         # Logic Flow
         if obj.status == 'draft':
-            buttons.append(btn('quotation_sent', 'ส่งใบเสนอราคา', '#eab308', 'black', '📄')) # Yellow
-        elif obj.status == 'quotation_sent':
-            buttons.append(btn('pending_deposit', 'เรียกเก็บมัดจำ', '#f97316', 'white', '💰')) # Orange
+            # ปุ่มส่งใบเสนอราคา (เปลี่ยนสถานะเป็น Pending Deposit)
+            buttons.append(btn('pending_deposit', 'ยืนยันรายละเอียดการจอง', '#eab308', 'black', '📄')) # Yellow
         elif obj.status == 'pending_deposit':
+             # รอจ่ายเงิน - แสดงปุ่มตรวจสอบ (Verify) หรือ Confirm
+            buttons.append(btn('verification_pending', 'แจ้งโอนเงินแทนลูกค้า', '#3b82f6', 'white', '💸')) # Orange
+            buttons.append(btn('approved', 'ยืนยันการโอน/จอง', '#10b981', 'white', '✅')) # Green
+        elif obj.status == 'verification_pending':
             buttons.append(btn('approved', 'ยืนยันการโอน/จอง', '#10b981', 'white', '✅')) # Green
         elif obj.status == 'approved':
             buttons.append(btn('active', 'ส่งของ/เริ่มงาน', '#3b82f6', 'white', '🚀')) # Blue
@@ -732,6 +743,9 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
                     <div class="text-sm text-gray-500 dark:text-gray-400 flex items-center mt-1">
                         {icon("phone", "text-emerald-500")} {obj.customer_phone or "-"}
                     </div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400 flex items-center mt-1">
+                        {icon("envelope", "text-blue-500")} {obj.customer_email or "-"}
+                    </div>
                 </div>
             </div>
 
@@ -781,15 +795,33 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         else:
              html += '<div class="text-center text-gray-400 py-4 italic">ไม่มีรายการสินค้า</div>'
 
-        # Context Info (Staff/Studios)
-        extras = []
-        if obj.studios.exists(): extras.append(f"{obj.studios.count()} สตูดิโอ")
-        if obj.staff.exists(): extras.append(f"{obj.staff.count()} พนักงาน")
+        # Studios Section (Show full details, not just count)
+        if obj.studios.exists():
+            html += '''
+            <div class="mt-3 pt-3 border-t border-dashed border-gray-200 dark:border-gray-700">
+                <div class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                    <i class="fas fa-warehouse mr-1"></i> สตูดิโอที่จอง
+                </div>
+            '''
+            for studio in obj.studios.all():
+                html += f'''
+                <div class="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors mb-1">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-content-center mr-3 text-white text-xs">
+                           <i class="fas fa-warehouse"></i>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">{studio.name}</span>
+                    </div>
+                    <span class="text-xs font-bold text-purple-600 dark:text-purple-400">฿{studio.daily_rate:,.0f}/วัน</span>
+                </div>
+                '''
+            html += '</div>'
         
-        if extras:
+        # Staff Section (optional - keep count style)
+        if obj.staff.exists():
              html += f'''
              <div class="mt-3 pt-3 border-t border-dashed border-gray-200 dark:border-gray-700 text-xs text-gray-500">
-                + {' , '.join(extras)}
+                <i class="fas fa-users mr-1"></i> + {obj.staff.count()} พนักงาน
              </div>
              '''
 
@@ -811,6 +843,39 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         html += '</div>'
         return format_html(html)
     booking_summary.short_description = 'สรุปการจอง'
+    
+    def studio_display(self, obj):
+        """แสดงสตูดิโอที่จองในรูปแบบการ์ด"""
+        if not obj.pk:
+            return "กรุณาบันทึกก่อนเพื่อดูสตูดิโอ"
+        
+        studios = obj.studios.all()
+        if not studios.exists():
+            return mark_safe('<div class="text-center text-gray-400 py-8 italic">ไม่มีสตูดิโอในการจองนี้</div>')
+        
+        html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">'
+        
+        for studio in studios:
+            image_html = f'<img src="{studio.image.url}" class="w-full h-24 object-cover rounded-t-lg" alt="{studio.name}">' if studio.image else '<div class="w-full h-24 bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-content-center rounded-t-lg"><i class="fas fa-warehouse text-white text-3xl"></i></div>'
+            
+            html += f'''
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden transition-transform hover:scale-105">
+                {image_html}
+                <div class="p-4">
+                    <h4 class="font-bold text-gray-900 dark:text-white text-lg mb-1">{studio.name}</h4>
+                    <div class="flex items-baseline">
+                        <span class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-indigo-500">
+                            ฿{studio.daily_rate:,.0f}
+                        </span>
+                        <span class="text-gray-500 dark:text-gray-400 text-sm ml-1">/ วัน</span>
+                    </div>
+                </div>
+            </div>
+            '''
+        
+        html += '</div>'
+        return mark_safe(html)
+    studio_display.short_description = '🏠 สตูดิโอที่จอง'
     
     def created_info(self, obj):
         """แสดงข้อมูลการสร้าง"""
@@ -884,15 +949,22 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
         """
         Action อนุมัติการจองทีละหลายรายการ
         """
-        # อนุมัติเฉพาะที่ยังเป็น draft
-        draft_bookings = queryset.filter(status='draft')
-        count = draft_bookings.update(status='approved')
+        # อนุมัติเฉพาะที่รอตรวจสอบยอด (Verification Pending) หรือ รอชำระเงิน (กรณีข้ามขั้น)
+        pending_bookings = queryset.filter(status__in=['verification_pending', 'pending_deposit'])
+        
+        count = 0
+        for booking in pending_bookings:
+            booking.status = 'approved'
+            booking.save()
+            # Trigger Notification
+            NotificationService.send_notification(booking, 'approved') 
+            count += 1
         
         # แสดงข้อความแจ้งผู้ใช้
         if count == 0:
             self.message_user(
                 request,
-                "ไม่มีการจองที่สามารถอนุมัติได้ (ต้องเป็นสถานะ Draft)",
+                "ไม่มีการจองที่สามารถอนุมัติได้ (ต้องอยู่ในสถานะ 'รอตรวจสอบยอด' หรือ 'รอชำระเงิน')",
                 level='warning'
             )
         else:

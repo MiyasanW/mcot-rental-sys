@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import transaction
-from .models import Booking, BookingItem, Notification
-from .services.notify import send_line_notify
+from rentals.models import Booking, BookingItem, Notification
+from .notify import send_line_notify
 
 
 class BookingService:
@@ -55,7 +55,7 @@ class BookingService:
             with transaction.atomic():
                 # DOUBLE CHECK: Re-validate stock inside the lock/transaction
                 # This prevents "Race Conditions" where 2 users click at the same time.
-                from .services.availability import AvailabilityService
+                from rentals.services.availability import AvailabilityService
                 is_valid, error_msg = AvailabilityService.validate_cart(cart, booking_data['start_time'], booking_data['end_time'])
                 
                 if not is_valid:

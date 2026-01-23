@@ -104,16 +104,19 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        'NAME': 'rentals.validators.ThaiUserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'NAME': 'rentals.validators.ThaiMinimumLengthValidator',
+        'OPTIONS': {
+            'min_length': 8,
+        }
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        'NAME': 'rentals.validators.ThaiCommonPasswordValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        'NAME': 'rentals.validators.ThaiNumericPasswordValidator',
     },
 ]
 
@@ -159,8 +162,8 @@ UNFOLD = {
     "SITE_HEADER": "MCOT Enterprise",
     "SITE_URL": "/",
     "SITE_ICON": {
-        "light": lambda request: static("rentals/img/logo.png"),
-        "dark": lambda request: static("rentals/img/logo.png"),
+        "light": lambda request: static("rentals/images/logo.png"),
+        "dark": lambda request: static("rentals/images/logo.png"),
     },
     "DASHBOARD_CALLBACK": "rentals.views.dashboard_callback",
     "SIDEBAR": {
@@ -168,84 +171,84 @@ UNFOLD = {
         "show_all_applications": False, # Disable auto-list for cleaner look
         "navigation": [
             {
-                "title": "Dashboards",
+                "title": "ภาพรวมระบบ",
                 "separator": True,
                 "items": [
                     {
-                        "title": "Dashboard",
+                        "title": "หน้าหลัก",
                         "icon": "dashboard",
                         "link": reverse_lazy("admin:index"),
                     },
                     {
-                        "title": "Booking Calendar",
+                        "title": "ปฏิทินการจอง",
                         "icon": "calendar_today",
                         "link": reverse_lazy("calendar"),
                     },
                 ],
             },
             {
-                "title": "Rental Operations",
+                "title": "การดำเนินงาน",
                 "separator": True,
                 "items": [
                     {
-                        "title": "Bookings",
+                        "title": "รายการจอง",
                         "icon": "assignment",
                         "link": reverse_lazy("admin:rentals_booking_changelist"),
                     },
                     {
-                        "title": "Issue Reports",
+                        "title": "แจ้งปัญหา/ซ่อม",
                         "icon": "report_problem",
                         "link": reverse_lazy("admin:rentals_issuereport_changelist"),
                     },
                     {
-                        "title": "Notifications",
+                        "title": "การแจ้งเตือน",
                         "icon": "notifications",
                         "link": reverse_lazy("admin:rentals_notification_changelist"),
                     },
                 ],
             },
             {
-                "title": "Inventory Management",
+                "title": "จัดการคลังอุปกรณ์",
                 "separator": True,
                 "items": [
                     {
-                        "title": "Products (Types)",
+                        "title": "ประเภทสินค้า",
                         "icon": "inventory_2",
                         "link": reverse_lazy("admin:rentals_product_changelist"),
                     },
                     {
-                        "title": "Equipment (Items)",
+                        "title": "อุปกรณ์รายชิ้น",
                         "icon": "qr_code_scanner",
                         "link": reverse_lazy("admin:rentals_equipment_changelist"),
                     },
                     {
-                        "title": "Packages",
+                        "title": "แพ็คเกจ",
                         "icon": "inventory",
                         "link": reverse_lazy("admin:rentals_package_changelist"),
                     },
                     {
-                        "title": "Studios",
+                        "title": "สตูดิโอ",
                         "icon": "camera_indoor",
                         "link": reverse_lazy("admin:rentals_studio_changelist"),
                     },
                 ],
             },
             {
-                "title": "People & Access",
+                "title": "ผู้ใช้งานและสิทธิ์",
                 "separator": True,
                 "items": [
                     {
-                        "title": "Users",
+                        "title": "ผู้ใช้งาน",
                         "icon": "people",
                         "link": reverse_lazy("admin:auth_user_changelist"),
                     },
                     {
-                        "title": "Groups",
+                        "title": "กลุ่มผู้ใช้",
                         "icon": "groups",
                         "link": reverse_lazy("admin:auth_group_changelist"),
                     },
                     {
-                        "title": "Staff Members",
+                        "title": "พนักงาน",
                         "icon": "badge",
                         "link": reverse_lazy("admin:rentals_staff_changelist"),
                     },
@@ -254,7 +257,7 @@ UNFOLD = {
         ],
     },
     "STYLES": [
-        lambda request: static("rentals/css/admin_theme_v104.css"),
+        lambda request: static("rentals/css/admin_theme_v105.css"),
     ],
 }
 

@@ -43,3 +43,10 @@ def thai_datetime(value):
     date_part = thai_date(value)
     time_part = value.strftime('%H:%M')
     return f"{date_part} {time_part}"
+@register.filter(name='thai_date_short')
+def thai_date_short(value):
+    """
+    Alias for default thai_date (Short format: 1 ม.ค. 2569)
+    Usage: {{ date|thai_date_short }}
+    """
+    return thai_date(value)

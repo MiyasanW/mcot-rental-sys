@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .header {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid #eab308;
+        }
+
+        .content {
+            padding: 20px 0;
+        }
+
+        .footer {
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #0047BA;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .warning {
+            color: #d9534f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 style="margin:0;">แจ้งยอดชำระเงิน / Payment Required</h2>
+            <p style="margin:5px 0 0 0;">Booking #{{ booking.id }}</p>
+        </div>
+        <div class="content">
+            <p>เรียนคุณ {{ booking.customer_name }},</p>
+            <p>เจ้าหน้าที่ได้ตรวจสอบรายการจองของท่านและสรุปยอดค่าใช้จ่ายเรียบร้อยแล้ว</p>
+
+            <p><strong>ยอดชำระโอนมัดจำ (30%):</strong> ฿{{ deposit_amount }}</p>
+
+            <p class="warning">⚠️ กรุณาชำระเงินและแนบสลิปภายใน 24 ชั่วโมง มิเช่นนั้นรายการจองจะถูกยกเลิกอัตโนมัติ</p>
+
+            <div style="text-align: center;">
+                <a href="{{ domain }}/rentals/booking/{{ booking.id }}/" class="btn">แจ้งชำระเงิน /
+                    ดูรายละเอียด</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>บริษัท อสมท จำกัด (มหาชน)</p>
+        </div>
+    </div>
+</body>
+
+</html>

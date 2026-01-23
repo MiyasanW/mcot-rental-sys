@@ -1,39 +1,86 @@
 {% extends "admin/base_site.html" %}
+{% load i18n static %}
 
 {% block content %}
-<div class="main-container" style="padding: 20px;">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 style="color: #343a40;">📅 ตารางการจอง (Calendar)</h1>
-        <a href="/admin/rentals/booking/add/" class="btn btn-success">
-            + เพิ่มการจอง
+<!-- Tailwind CDN for Layout (Unfold doesn't expose full Tailwind engine) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                colors: {
+                    primary: {
+                        50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa',
+                        500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
+                    }
+                }
+            }
+        }
+    }
+</script>
+
+<div class="flex flex-col bg-white dark:bg-gray-900 -m-4 sm:-m-8 p-4 sm:p-8 min-h-[850px]">
+    <!-- Top Toolbar: Title & Actions -->
+    <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-gray-100 dark:border-gray-800 pb-6">
+        <div>
+            <!-- Back Button -->
+            <a href="{% url 'admin:index' %}"
+                class="inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-3 transition-colors group">
+                <span
+                    class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span class="text-sm font-medium">กลับหน้าหลัก</span>
+            </a>
+
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary-600 text-4xl">calendar_month</span>
+                {% trans "ตารางการจอง (Booking Calendar)" %}
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <span class="font-medium">ตัวกรอง:</span>
+
+                <!-- Interactive Legend Filters -->
+                <div class="flex flex-wrap items-center gap-2" id="status-filters">
+                    <button data-filter="all"
+                        class="filter-btn active px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors border border-transparent">
+                        ทั้งหมด
+                    </button>
+                    <button data-filter="approved"
+                        class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:bg-green-50 hover:border-green-200 transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                        อนุมัติแล้ว
+                    </button>
+                    <button data-filter="draft"
+                        class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:bg-yellow-50 hover:border-yellow-200 transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                        แบบร่าง
+                    </button>
+                    <button data-filter="completed"
+                        class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-gray-200 transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                        เสร็จสิ้น
+                    </button>
+                    <button data-filter="pending_deposit"
+                        class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                        รอชำระเงิน
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <a href="{% url 'admin:rentals_booking_add' %}"
+            class="inline-flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-lg px-5 py-2.5 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5">
+            <span class="material-symbols-outlined text-xl">add_circle</span>
+            <span>{% trans "เพิ่มการจอง" %}</span>
         </a>
     </div>
 
-    <!-- Legend -->
-    <div class="mb-3 d-flex" style="gap: 15px;">
-        <div class="d-flex align-items-center">
-            <span
-                style="display:inline-block; width: 12px; height: 12px; border-radius: 50%; background-color: #28a745; margin-right: 5px;"></span>
-            <span>อนุมัติแล้ว (Approved)</span>
-        </div>
-        <div class="d-flex align-items-center">
-            <span
-                style="display:inline-block; width: 12px; height: 12px; border-radius: 50%; background-color: #ffc107; margin-right: 5px;"></span>
-            <span>แบบร่าง (Draft)</span>
-        </div>
-        <div class="d-flex align-items-center">
-            <span
-                style="display:inline-block; width: 12px; height: 12px; border-radius: 50%; background-color: #6c757d; margin-right: 5px;"></span>
-            <span>เสร็จสิ้น (Completed)</span>
-        </div>
-    </div>
-
-    <!-- Calendar Container -->
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <div id='calendar'></div>
-        </div>
+    <!-- Calendar Area -->
+    <div class="flex-grow w-full">
+        <!-- Removed h-full to avoid collapse -->
+        <div id='calendar'></div>
     </div>
 </div>
 
@@ -42,27 +89,208 @@
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
 <script src='https://unpkg.com/@popperjs/core@2'></script>
 <script src='https://unpkg.com/tippy.js@6'></script>
+
 <style>
+    /* FullCalendar Premium Theme Override */
+    :root {
+        --fc-border-color: #f3f4f6;
+        /* Gray 100 - Very subtle */
+        --fc-page-bg-color: #ffffff;
+        --fc-neutral-bg-color: #f9fafb;
+        --fc-list-event-hover-bg-color: #f3f4f6;
+        --fc-today-bg-color: #f0f9ff;
+        /* Light Blue 50 */
+    }
+
+    .dark {
+        --fc-border-color: #1f2937;
+        /* Gray 800 */
+        --fc-page-bg-color: #111827;
+        --fc-neutral-bg-color: #1f2937;
+        --fc-list-event-hover-bg-color: #374151;
+        --fc-today-bg-color: #1e3a8a20;
+    }
+
     #calendar {
-        max-width: 100%;
-        margin: 0 auto;
-        padding: 20px;
-        background: white;
-        min-height: 800px;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
+    /* Remove heavy borders for a cleaner look */
+    .fc-theme-standard td,
+    .fc-theme-standard th {
+        border-color: var(--fc-border-color) !important;
+    }
+
+    .fc-scrollgrid {
+        border: none !important;
+    }
+
+    /* Header Toolbar Modernization */
+    .fc-header-toolbar {
+        margin-bottom: 2rem !important;
+    }
+
+    .fc-toolbar-title {
+        font-size: 1.5rem !important;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #111827;
+    }
+
+    .dark .fc-toolbar-title {
+        color: #f9fafb;
+    }
+
+    /* Buttons: Minimalist */
+    .fc-button {
+        border: 1px solid #e5e7eb !important;
+        background-color: white !important;
+        color: #374151 !important;
+        font-weight: 600 !important;
+        text-transform: capitalize !important;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem !important;
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    }
+
+    .dark .fc-button {
+        border-color: #374151 !important;
+        background-color: #1f2937 !important;
+        color: #e5e7eb !important;
+    }
+
+    .fc-button:hover {
+        background-color: #f9fafb !important;
+        border-color: #d1d5db !important;
+    }
+
+    .dark .fc-button:hover {
+        background-color: #374151 !important;
+        border-color: #4b5563 !important;
+    }
+
+    .fc-button-active {
+        background-color: #f3f4f6 !important;
+        color: #111827 !important;
+        border-color: #d1d5db !important;
+        box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+    }
+
+    .dark .fc-button-active {
+        background-color: #374151 !important;
+        color: white !important;
+    }
+
+    .fc-button-primary:not(:disabled):active {
+        background-color: #f3f4f6 !important;
+    }
+
+    /* Day Headers */
+    .fc-col-header-cell-cushion {
+        padding: 1rem 0 !important;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .dark .fc-col-header-cell-cushion {
+        color: #9ca3af;
+    }
+
+    /* Events */
     .fc-event {
-        cursor: pointer;
+        border: none !important;
+        border-radius: 6px !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: transform 0.1s, box-shadow 0.1s;
     }
 
-    .fc-daygrid-event {
-        white-space: normal;
+    .fc-event:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        z-index: 10;
+    }
+
+    /* Ensure dot is hidden for cleaner look, but rely on block display */
+    .fc-daygrid-event-dot {
+        display: none;
+    }
+
+    /* Day Number */
+    .fc-daygrid-day-number {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6b7280;
+        padding: 0.75rem !important;
+    }
+
+    .dark .fc-daygrid-day-number {
+        color: #9ca3af;
+    }
+
+    /* -- NEW STYLES -- */
+    .filter-btn.active[data-filter="all"] {
+        background-color: #374151;
+        color: white;
+    }
+
+    .filter-btn.active[data-filter="approved"] {
+        background-color: #ecfdf5;
+        border-color: #10b981;
+        color: #047857;
+    }
+
+    .filter-btn.active[data-filter="draft"] {
+        background-color: #fefce8;
+        border-color: #facc15;
+        color: #a16207;
+    }
+
+    .filter-btn.active[data-filter="completed"] {
+        background-color: #f3f4f6;
+        border-color: #6b7280;
+        color: #374151;
+    }
+
+    .filter-btn.active[data-filter="pending_deposit"] {
+        background-color: #eff6ff;
+        border-color: #60a5fa;
+        color: #1e40af;
+    }
+
+    /* Custom Event Card Style via content injection */
+    .fc-event-content-custom {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 4px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .fc-event-time {
+        font-size: 0.75em;
+        opacity: 0.8;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .fc-event-title {
+        font-weight: 600;
+        font-size: 0.85em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 </style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var calendarEl = document.getElementById('calendar');
+        let currentFilter = 'all';
+
         var calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'dayGridMonth',
             headerToolbar: {
@@ -78,11 +306,66 @@
                 list: 'รายการ'
             },
             events: '/rentals/api/bookings/',
+
+            // Custom Event Rendering for "User Friendliness"
+            eventContent: function (arg) {
+                // Check if we should show this event based on filter
+                if (currentFilter !== 'all' && arg.event.extendedProps.status_slug !== currentFilter) {
+                    return { domNodes: [] }; // Hide event
+                }
+
+                let icon = 'event';
+                if (arg.event.extendedProps.status_slug === 'approved') icon = 'check_circle';
+                if (arg.event.extendedProps.status_slug === 'draft') icon = 'edit_note';
+                if (arg.event.extendedProps.status_slug === 'completed') icon = 'task_alt';
+
+                let timeText = arg.timeText || '';
+
+                let wrapper = document.createElement('div');
+                wrapper.className = 'fc-event-content-custom';
+                wrapper.innerHTML = `
+                    <span class="material-symbols-outlined text-[14px] opacity-70">${icon}</span>
+                    <div class="flex flex-col leading-tight overflow-hidden">
+                        <span class="fc-event-title">${arg.event.title}</span>
+                         ${timeText ? `<span class="fc-event-time text-[10px]">${timeText}</span>` : ''}
+                    </div>
+                `;
+                return { domNodes: [wrapper] };
+            },
+
             eventDidMount: function (info) {
+                // Filter Logic (CSS-based hiding ensures smooth transitions)
+                if (currentFilter !== 'all' && info.event.extendedProps.status_slug !== currentFilter) {
+                    info.el.style.display = 'none';
+                } else {
+                    info.el.style.display = 'flex'; // Restore
+                    if (info.el.closest('.fc-daygrid-event-harness')) {
+                        info.el.closest('.fc-daygrid-event-harness').style.display = 'block';
+                    }
+                }
+
                 tippy(info.el, {
-                    content: 'โดย: ' + (info.event.extendedProps.creator || 'Unknown'),
+                    content: `
+                        <div class="p-2 min-w-[200px]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider opacity-50">Booking Details</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/20 font-bold">${info.event.extendedProps.status || 'N/A'}</span>
+                            </div>
+                            <div class="font-bold text-sm mb-1 text-white">${info.event.title}</div>
+                            <div class="flex items-center gap-2 text-xs opacity-80 mb-2">
+                                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                <span>${info.event.start.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} - ${info.event.end ? info.event.end.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                            </div>
+                             <div class="flex items-center gap-2 text-xs opacity-80">
+                                <span class="material-symbols-outlined text-[14px]">person</span>
+                                <span>โดย: ${info.event.extendedProps.creator || 'System'}</span>
+                            </div>
+                        </div>
+                    `,
                     placement: 'top',
-                    theme: 'light',
+                    theme: 'translucent',
+                    allowHTML: true,
+                    animation: 'shift-away',
                 });
             },
             eventClick: function (info) {
@@ -91,10 +374,49 @@
                     info.jsEvent.preventDefault();
                 }
             },
-            height: 'auto',
-            contentHeight: 800,
+            // FIX: Force fixed height to prevent collapse inside flex container
+            height: 850,
+            expandRows: true,
+            dayMaxEvents: 3,
+            moreLinkContent: function (args) {
+                return '+' + args.num + ' รายการ';
+            },
+            moreLinkClassNames: 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded px-2 py-0.5 text-xs font-semibold',
+            eventDisplay: 'block', // Force all events to be colored blocks
         });
         calendar.render();
+
+        // Handle Filter Clicks
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update Active State
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Update Filter
+                currentFilter = btn.dataset.filter;
+                calendar.refetchEvents(); // Re-trigger rendering
+            });
+        });
+
+        // Activate "Show All" by default
+        document.querySelector('[data-filter="all"]').classList.add('active');
+
+        // Dark Mode Observer
+        const observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                if (mutation.attributeName === "class") {
+                    // Force redraw or update vars if needed
+                    // Mostly CSS vars handle it, but sometimes fullcalendar needs a nudge
+                }
+            });
+        });
+        observer.observe(document.documentElement, { attributes: true });
+
+        if (document.documentElement.classList.contains('dark')) {
+            document.querySelector('.fc').classList.add('dark');
+        }
     });
 </script>
 {% endblock %}

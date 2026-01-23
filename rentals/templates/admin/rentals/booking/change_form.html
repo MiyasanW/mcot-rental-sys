@@ -2,5 +2,110 @@
 
 {% block extrahead %}
 {{ block.super }}
-<script src="/static/rentals/js/admin_booking_actions.js?v=4"></script>
+<script src="/static/rentals/js/admin_booking_actions.js?v=5"></script>
+<style>
+    /* Custom Modal Styles */
+    .custom-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 99999;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(4px);
+    }
+
+    .custom-modal-content {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .custom-modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .custom-modal-desc {
+        color: #4b5563;
+        margin-bottom: 24px;
+        font-size: 0.95rem;
+    }
+
+    .custom-modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .btn-modal {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+    .btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
+    .btn-confirm {
+        background: #3b82f6;
+        color: white;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-confirm:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{{ block.super }}
+
+<!-- Modal HTML -->
+<div id="bookingActionModal" class="custom-modal-overlay">
+    <div class="custom-modal-content">
+        <div style="font-size: 48px; margin-bottom: 16px;">🤔</div>
+        <h3 id="modalTitle" class="custom-modal-title">ยืนยันการเปลี่ยนสถานะ?</h3>
+        <p id="modalDesc" class="custom-modal-desc">คุณรต้องการเปลี่ยนสถานะเป็น ... ใช่หรือไม่?</p>
+
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal btn-cancel" onclick="closeBookingModal()">ยกเลิก</button>
+            <button type="button" id="modalConfirmBtn" class="btn-modal btn-confirm">ยืนยัน</button>
+        </div>
+    </div>
+</div>
 {% endblock %}

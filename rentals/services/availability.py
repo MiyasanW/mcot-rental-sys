@@ -9,51 +9,51 @@ from rentals.models import BookingItem, Booking
 
 class AvailabilityService:
     """
-    Centralized service for checking product availability and stock.
-    Replaces ad-hoc logic in views and models.
+    บริการสำหรับตรวจสอบสินค้าคงเหลือ (Stock) และการจองทับซ้อน
+    ใช้แทน Logic ที่กระจัดกระจายอยู่ใน views และ models
     """
 
     @staticmethod
     def get_booked_quantity(product, start_time, end_time, exclude_booking_id=None):
         """
-        Calculates how many units of a product are booked/reserved 
-        during the specified time range.
+        คำนวณจำนวนสินค้าที่ถูกจองไปแล้วในช่วงเวลาที่กำหนด
         
         Args:
-            product: The Product instance.
-            start_time: datetime object (inclusive start).
-            end_time: datetime object (exclusive end).
-            exclude_booking_id: (Optional) ID of a booking to ignore (for edit mode).
+            product: สินค้าที่ต้องการเช็ค
+            start_time: เวลาเริ่มต้น (inclusive)
+            end_time: เวลาสิ้นสุด (exclusive)
+            exclude_booking_id: (Optional) ID ของการจองที่ต้องการยกเว้น (ใช้ตอนแก้ไขจองเดิม)
             
         Returns:
-            int: Total quantity booked.
+            int: จำนวนรวมที่ถูกจองไปแล้ว
         """
         if not start_time or not end_time:
             return 0
 
-        # Query for overlapping bookings
-        # Status that consumes availability:
-        # - draft (temporarily locks stock)
-        # - quotation_sent
-        # - pending_deposit
-        # - approved
-        # - active
-        # (completed/problem/cancelled do NOT consume stock for future dates, usually)
-        # Note: 'problem' items might need manual check, but for now we assume they are returned or handled separately.
+        # Query หาการจองที่ทับซ้อนกับช่วงเวลาที่เลือก
+        # สถานะที่ถือว่า 'ตัดสต็อก':
+        # - draft (จองชั่วคราว - ตัดสต็อกเพื่อกันคนแย่ง)
+        # - quotation_sent (ส่งใบเสนอราคา)
+        # - pending_deposit (รอจ่ายมัดจำ)
+        # - approved (ยืนยันแล้ว)
+        # - active (กำลังเช่าอยู่)
+        # (ส่วน completed/cancelled จะคืนสต็อกแล้ว ไม่นับรวม)
         
-        # Passive Expiry Logic:
-        # - Drafts expire after 6 HOURS.
-        # - Confirmed bookings (quotation_sent, etc) do NOT expire automatically here.
+        # เงื่อนไขการหมดอายุของ Draft (Passive Expiry):
+        # - Draft จะหมดอายุและคืนสต็อกอัตโนมัติถ้าผ่านไป 6 ชั่วโมง
+        # - สถานะอื่น (Approved/Active) จะไม่หมดอายุที่นี่
         
         expiry_time = timezone.now() - timedelta(hours=6)
         
-        # Valid bookings are:
-        # 1. Status is 'draft' AND created AFTER expiry_time (Fresh Drafts)
-        # 2. Status is NOT 'draft' (Approved/Active etc)
+        # การจองที่นำมาคิดคำนวณ:
+        # 1. เป็นสถานะ 'draft' และสร้างหลัง expiry_time (Draft ใหม่ๆ)
+        # 2. เป็นสถานะอื่นๆ ที่ไม่ใช่ draft (Confirmed/Active etc.)
         
         status_filter = Q(booking__status='draft', booking__created_at__gte=expiry_time) | \
                         Q(booking__status__in=['pending_deposit', 'approved', 'active'])
         
+        # สูตรหาการทับซ้อนของช่วงเวลา (Overlap Logic):
+        # จองเริ่ม < เวลาที่เช็คจบ AND จองจบ > เวลาที่เช็คเริ่ม
         query = status_filter & \
                 Q(product=product) & \
                 Q(booking__start_time__lt=end_time) & \
@@ -62,17 +62,16 @@ class AvailabilityService:
         if exclude_booking_id:
             query &= ~Q(booking__id=exclude_booking_id)
 
+        # รวมจำนวน (Sum) จากทุก BookingItem ที่เข้าเงื่อนไข
         booked_qty = BookingItem.objects.filter(query).aggregate(Sum('quantity'))['quantity__sum'] or 0
         return booked_qty
 
     @staticmethod
     def get_available_quantity(product, start_time, end_time, exclude_booking_id=None):
         """
-        Returns the actual number of items available for booking in the given range.
+        คืนค่าจำนวนสินค้าที่ 'ว่างจริง' ในช่วงเวลานั้น
         
-        Formula: Total Stock - Max(Booked Quantity in overlap)
-        
-        **Real-time check** (Cache removed to prevent race conditions).
+        สูตร: สต็อกทั้งหมด - จำนวนที่ถูกจองสูงสุดในช่วงเวลานั้น
         """
         booked_qty = AvailabilityService.get_booked_quantity(product, start_time, end_time, exclude_booking_id)
         available = max(0, product.quantity - booked_qty)
@@ -82,23 +81,17 @@ class AvailabilityService:
     @staticmethod
     def invalidate_availability_cache(product_id):
         """
-        Clears cache for a product.
-        Note: Since keys depend on dates, exact clearing is hard.
-        For V1, we accept that cache might be stale for 60s.
-        But we can try to clear simple keys if we had them or use a versioning strategy.
-        
-        For now, this is a placeholder/noop because our keys are complex (date-based).
-        Real-time booking validation always bypasses cache by re-calculation.
+        ล้าง Cache ของสินค้า (ปัจจุบันยังไม่ได้ใช้ Cache เนื่องจากต้องการความ Real-time สูงสุด)
         """
         pass
 
     @staticmethod
     def check_availability(product, start_time, end_time, requested_quantity=1, exclude_booking_id=None):
         """
-        Checks if a specific quantity can be booked.
+        ตรวจสอบว่าสินค้าพอให้จองหรือไม่
         
         Returns:
-            (bool, str): (True, "") if available, (False, "Error message") if not.
+            (bool, str): (True, "") ถ้าว่าง, (False, "ข้อความแจ้งเตือน") ถ้าไม่ว่าง
         """
         available = AvailabilityService.get_available_quantity(product, start_time, end_time, exclude_booking_id)
         if available >= requested_quantity:
@@ -110,26 +103,24 @@ class AvailabilityService:
     @staticmethod
     def check_resource_overlap(resource_field, resource_instance, start_time, end_time, exclude_booking_id=None):
         """
-        Checks if a specific resource (Equipment, Studio, Staff) is booked in the given range.
+        ตรวจสอบทรัพยากรเฉพาะชิ้น (เช่น ห้องสตูดิโอ หรือ อุปกรณ์รายชิ้นที่มี S/N) ว่าว่างหรือไม่
         
         Args:
-            resource_field: Field name in Booking model (e.g., 'equipment', 'studios', 'staff')
-            resource_instance: The specific object instance.
-            start_time, end_time: datetime range.
-            exclude_booking_id: ID to exclude.
+            resource_field: ชื่อฟิลด์ใน Booking model (เช่น 'equipment', 'studios', 'staff')
+            resource_instance: Object ที่ต้องการเช็ค
             
         Returns:
-            (bool, Booking/None): (True, None) if available.
-                                  (False, ConflictingBooking) if overlapping.
+            (bool, Booking/None): (True, None) ถ้าว่าง
+                                  (False, ConflictingBooking) ถ้ามีการจองซ้อน
         """
-        # Statuses that block resources
+        # สถานะที่บล็อคทรัพยากร
         blocking_statuses = ['approved', 'active', 'pending_deposit', 'verification_pending'] 
         
         query = Q(status__in=blocking_statuses) & \
                 Q(start_time__lt=end_time) & \
                 Q(end_time__gt=start_time)
 
-        # Dynamic field lookup
+        # Dynamic field lookup (ใช้ **kwargs เพื่อระบุชื่อฟิลด์แบบ dynamic)
         kwargs = {resource_field: resource_instance}
         query &= Q(**kwargs)
 
@@ -145,9 +136,11 @@ class AvailabilityService:
     @staticmethod
     def check_package_availability(package, start_time, end_time, requested_quantity=1, exclude_booking_id=None):
         """
-        Checks if a package can be booked by checking availability of ALL its contents.
+        ตรวจสอบความพร้อมของ 'แพ็คเกจ'
+        โดยการ Loop เช็คสินค้าทุกชิ้นที่อยู่ในแพ็คเกจนั้นว่าว่างพอหรือไม่
         """
         for pkg_item in package.items.all():
+            # จำนวนที่ต้องใช้ = (จำนวนในแพ็คเกจ x จำนวนชุดที่ลูกค้าจอง)
             required_qty = pkg_item.quantity * requested_quantity
             is_valid, msg = AvailabilityService.check_availability(
                 pkg_item.product, 
@@ -164,8 +157,8 @@ class AvailabilityService:
     @staticmethod
     def validate_cart(cart, start_time, end_time):
         """
-        Validates an entire cart against the requested time range.
-        Handles both Products and Packages.
+        ตรวจสอบตะกร้าสินค้าทั้งหมดรอบเดียว (ใช้ตอนกด Checkout)
+        รองรับทั้งสินค้าเดี่ยวและแพ็คเกจ
         """
         if not start_time or not end_time:
             return False, "กรุณาระบุวันเวลารับ-คืนของ"
@@ -174,11 +167,11 @@ class AvailabilityService:
             quantity = item['quantity']
             
             if item.get('type') == 'package':
-                # Handle Package
+                # กรณีเป็นแพ็คเกจ
                 package = item['package']
                 is_valid, error_msg = AvailabilityService.check_package_availability(package, start_time, end_time, quantity)
             else:
-                # Handle Product (Default)
+                # กรณีเป็นสินค้าปกติ
                 product = item['product']
                 is_valid, error_msg = AvailabilityService.check_availability(product, start_time, end_time, quantity)
 

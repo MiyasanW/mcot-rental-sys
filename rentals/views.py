@@ -19,81 +19,23 @@ def dashboard_callback(request, context):
     """
     import logging
     logger = logging.getLogger(__name__)
-    logger.warning("🎯 Dashboard callback called!")
+    
+    from rentals.services.dashboard_service import DashboardService
+    from django.utils import timezone
+    from rentals.models import Notification
     
     today = timezone.now().date()
-    logger.warning(f"Today's date: {today}")
     
-    # สถิติการจอง
-    bookings_today = Booking.objects.filter(
-        start_time__date=today
-    ).count()
+    # 1. Get Stats from Service
+    stats = DashboardService.get_admin_dashboard_stats()
     
-    bookings_pending = Booking.objects.filter(
-        status='draft'
-    ).count()
+    # 2. Get Recent Bookings & Logs from Service
+    recent_bookings_clean = DashboardService.get_recent_bookings(limit=10)
+    recent_logs = DashboardService.get_recent_logs(limit=10)
     
-    bookings_this_month = Booking.objects.filter(
-        start_time__year=today.year,
-        start_time__month=today.month
-    ).count()
-    
-    # สถิติอุปกรณ์ (ใช้ Product model)
-    equipment_total = Product.objects.count()
-    equipment_available = Product.objects.filter(
-        is_active=True,
-        quantity__gt=0
-    ).count()
-    
-    # สถิติพนักงาน (ใช้ User model)
-    staff_active = User.objects.filter(is_staff=True, is_active=True).count()
-    
-    # รายการจองล่าสุด (5 รายการ)
-    recent_bookings = Booking.objects.select_related(
-        'created_by'
-    ).order_by('-created_at')[:5]
-    
-    # คำนวณรายได้เดือนนี้
-    revenue_this_month = 0
-    for booking in Booking.objects.filter(
-        start_time__year=today.year,
-        start_time__month=today.month,
-        status__in=['approved', 'completed']
-    ):
-        revenue_this_month += booking.calculate_total_price()
-    
-    stats = {
-        'bookings_today': bookings_today,
-        'bookings_pending': bookings_pending,
-        'bookings_this_month': bookings_this_month,
-        'equipment_available': equipment_available,
-        'equipment_total': equipment_total,
-        'staff_active': staff_active,
-        'revenue_this_month': revenue_this_month,
-    }
+    # 3. Get Notifications (Still simple enough to keep/move? Let's assume fetching here is fine or move to service too)
+    unread_notifications = Notification.objects.filter(is_read=False).order_by('-created_at')[:5]
 
-    # --- Chart Data Calculation (New) ---
-    # 1. 7-Day Revenue Trend
-    days = []
-    revenue_trend = []
-    for i in range(6, -1, -1):
-        d = today - timedelta(days=i)
-        days.append(d.strftime('%d %b')) # e.g. "16 Jan"
-        daily_rev = 0
-        # Naive calculation: sum of bookings starting on that day
-        for b in Booking.objects.filter(start_time__date=d, status__in=['approved', 'completed']):
-             daily_rev += float(b.calculate_total_price())
-        revenue_trend.append(daily_rev)
-    
-    # 2. Status Distribution
-    status_counts = {
-        'draft': Booking.objects.filter(status='draft').count(),
-        'approved': Booking.objects.filter(status='approved').count(),
-        'completed': Booking.objects.filter(status='completed').count(),
-        'active': Booking.objects.filter(status='active').count(),
-        'problem': Booking.objects.filter(status='problem').count(),
-    }
-    
     # Thai Date for Header
     thai_full_months = [
         "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
@@ -101,167 +43,44 @@ def dashboard_callback(request, context):
     ]
     today_thai = f"วัน{today.strftime('%A')}ที่ {today.day} {thai_full_months[today.month-1]} {today.year + 543}"
 
-    # --- Fetch Recent Logs & Notifications (Migrated from Tags) ---
-    from rentals.models import Notification
-    unread_notifications = Notification.objects.filter(is_read=False).order_by('-created_at')[:5]
-
-    from django.contrib.admin.models import LogEntry
-    import json
-
-    raw_logs = LogEntry.objects.select_related('user', 'content_type').order_by('-action_time')[:10]
-    recent_logs = []
-    
-    for log in raw_logs:
-        message = ""
-        try:
-            data = json.loads(log.change_message)
-            if isinstance(data, list) and data:
-                actions = []
-                for item in data:
-                    if 'added' in item:
-                        actions.append("Created")
-                    elif 'changed' in item:
-                        fields = item['changed'].get('fields', [])
-                        actions.append(f"Changed: {', '.join(fields)}")
-                    elif 'deleted' in item:
-                        actions.append("Deleted")
-                message = "; ".join(actions)
-        except:
-            message = log.change_message or "Changed"
-            
-        recent_logs.append({
-            'user': log.user,
-            'object_repr': log.object_repr,
-            'action_time': log.action_time,
-            'is_addition': log.is_addition(),
-            'is_change': log.is_change(),
-            'is_deletion': log.is_deletion(),
-            'message': message
-        })
-    # Calculate Last Month Revenue for Growth
-    first_day_this_month = today.replace(day=1)
-    last_month_end = first_day_this_month - timedelta(days=1)
-    last_month_start = last_month_end.replace(day=1)
-    
-    revenue_last_month = 0
-    for booking in Booking.objects.filter(
-        start_time__date__gte=last_month_start,
-        start_time__date__lte=last_month_end,
-        status__in=['approved', 'completed']
-    ):
-        revenue_last_month += booking.calculate_total_price()
-
-    # Calculate Growth
-    if revenue_last_month > 0:
-        revenue_growth = ((revenue_this_month - revenue_last_month) / revenue_last_month) * 100
-    else:
-        revenue_growth = 100 if revenue_this_month > 0 else 0
-        
-    revenue_growth = round(revenue_growth, 1)
-    # Calculate Last Month Revenue for Growth
-    first_day_this_month = today.replace(day=1)
-    last_month_end = first_day_this_month - timedelta(days=1)
-    last_month_start = last_month_end.replace(day=1)
-    
-    revenue_last_month = 0
-    for booking in Booking.objects.filter(
-        start_time__date__gte=last_month_start,
-        start_time__date__lte=last_month_end,
-        status__in=['approved', 'completed']
-    ):
-        revenue_last_month += booking.calculate_total_price()
-
-    # Calculate Growth
-    if revenue_last_month > 0:
-        revenue_growth = ((revenue_this_month - revenue_last_month) / revenue_last_month) * 100
-    else:
-        revenue_growth = 100 if revenue_this_month > 0 else 0
-        
-    revenue_growth = round(revenue_growth, 1)
-    
     # Pre-format Strings for Template (Safe Mode)
     from django.contrib.humanize.templatetags.humanize import intcomma
-    rev_month_str = intcomma(revenue_this_month)
-    rev_last_month_str = intcomma(revenue_last_month)
-    book_month_str = str(bookings_this_month)
-    # -----------------------------------------------------------
-
-    # Prepare Clean Data for Template (Fix for Literal Rendering Issue)
-    bookings_pending_count = Booking.objects.filter(status='draft').count()
-    bookings_pending_text = f"{bookings_pending_count} รายการ"
-    recent_bookings_clean = []
+    rev_month_str = intcomma(stats['revenue_this_month'])
+    rev_last_month_str = intcomma(stats['revenue_last_month'])
+    book_month_str = str(stats['bookings_this_month'])
     
-    # Re-fetch with annotation to ensure we have item counts
-    recent_bookings_annotated = Booking.objects.select_related('created_by').annotate(
-        items_count=Count('items')
-    ).order_by('-created_at')[:10]
+    bookings_pending_text = f"{stats['bookings_pending']} รายการ"
 
-    for b in recent_bookings_annotated:
-        # Resolve Customer Name
-        if b.created_by:
-            initial = b.created_by.first_name[:1] if b.created_by.first_name else b.created_by.username[:1]
-            name = b.created_by.first_name or b.created_by.username
-        else:
-            initial = "U"
-            name = "Unknown"
-
-        recent_bookings_clean.append({
-            'id': b.id,
-            'customer_initial': initial.upper(),
-            'customer_name': name.title(),
-            'date_str': b.start_time.strftime('%d %b %Y'),
-            'time_str': f"{b.start_time.strftime('%H:%M')} - {b.end_time.strftime('%H:%M')}",
-            'total_price': float(b.calculate_total_price()), # Send float for intcomma
-            'items_count': b.items_count,
-            'status': b.status,
-            'status_display': b.get_status_display(),
-            'change_url': f"/admin/rentals/booking/{b.id}/change/"
-        })
-
-    # Enhance Logs with simple strings
-    for log_item in recent_logs:
-        log_item['user_display'] = log_item['user'].username.title() if log_item['user'] else 'System'
-
+    # Merge into stats dict for template
     stats.update({
-        'chart_labels': days,
-        'chart_revenue': revenue_trend,
-        'status_counts': status_counts,
         'today_thai': today_thai,
         'recent_logs': recent_logs,
         'unread_notifications': unread_notifications,
         'recent_bookings_clean': recent_bookings_clean,
-        'bookings_pending_count': bookings_pending_count,
+        'bookings_pending_count': stats['bookings_pending'],
         'bookings_pending_text': bookings_pending_text,
-        # Metrics for Cards
-        'revenue_last_month': revenue_last_month,
-        'revenue_growth': revenue_growth,
-        # Safe Strings
         'rev_month_str': rev_month_str,
         'rev_last_month_str': rev_last_month_str,
         'book_month_str': book_month_str,
     })
-    # ------------------------------------
-    
-    logger.warning(f"📊 Stats: {stats}")
     
     # Add data to context
     context.update({
         'stats': stats,
-        # Top-Level Variables for Cards (Fix Literal Tags)
-        'pending_count': bookings_pending_count,
-        'revenue_this_month': revenue_this_month,
-        'revenue_last_month': revenue_last_month,
-        'revenue_growth': revenue_growth,
-        'bookings_this_month': bookings_this_month,
-        'equipment_available': equipment_available,
-        'staff_active': staff_active,
+        # Top-Level Variables for Cards (Legacy Support)
+        'pending_count': stats['bookings_pending'],
+        'revenue_this_month': stats['revenue_this_month'],
+        'revenue_last_month': stats['revenue_last_month'],
+        'revenue_growth': stats['revenue_growth'],
+        'bookings_this_month': stats['bookings_this_month'],
+        'equipment_available': stats['equipment_available'],
+        'staff_active': stats['staff_active'],
         # Pre-formatted Strings for Display
         'rev_month_str': rev_month_str,
         'rev_last_month_str': rev_last_month_str,
         'book_month_str': book_month_str,
     })
     
-    logger.warning(f"✅ Context updated. Keys: {context.keys()}")
     return context
 
 
@@ -271,38 +90,25 @@ def dashboard(request):
     Dashboard หน้าหลักของ MCOT Rental System
     แสดงภาพรวม สถิติ และ Quick Actions
     """
+    from rentals.services.dashboard_service import DashboardService
+    from django.utils import timezone
+    
     today = timezone.now().date()
     
-    # สถิติการจอง
-    bookings_today = Booking.objects.filter(
-        start_time__date=today
-    ).count()
+    # 1. Get Stats using Service
+    stats = DashboardService.get_staff_dashboard_stats()
     
-    bookings_pending = Booking.objects.filter(
-        status='draft'
-    ).count()
+    # 2. Get Recent Bookings (Reuse Service method)
+    # Note: Service returns dicts, but template might expect objects?
+    # Let's check template `rentals/dashboard.html`. 
+    # If template uses attributes like .customer_name, dict access in template is consistent 
+    # IF the template uses {{ item.key }}. Django templates handle both.
+    # ORIGINAL: select_related object.
+    # Our Service return: Dicts.
+    # Use original query for safety if Refactoring risk is high, OR check template.
+    # Let's keep original query logic for recent_bookings to minimize risk, 
+    # OR move the exact query to Service method `get_staff_recent_bookings`.
     
-    bookings_this_month = Booking.objects.filter(
-        start_time__year=today.year,
-        start_time__month=today.month
-    ).count()
-    
-    # สถิติอุปกรณ์
-    equipment_total = Equipment.objects.count()
-    equipment_available = Equipment.objects.filter(
-        status='available'
-    ).count()
-    equipment_maintenance = Equipment.objects.filter(
-        status='maintenance'
-    ).count()
-    
-    # สถิติสตูดิโอ
-    studio_total = Studio.objects.count()
-    
-    # สถิติพนักงาน
-    staff_active = Staff.objects.filter(is_active=True).count()
-    
-    # รายการจองล่าสุด (5 รายการ)
     recent_bookings = Booking.objects.select_related().prefetch_related(
         'equipment', 'studios', 'staff'
     ).order_by('-id')[:5]
@@ -318,33 +124,14 @@ def dashboard(request):
         status='draft'
     ).prefetch_related('equipment', 'studios').order_by('-id')[:5]
     
-    # คำนวณรายได้เดือนนี้ (ประมาณการ)
-    revenue_this_month = 0
-    for booking in Booking.objects.filter(
-        start_time__year=today.year,
-        start_time__month=today.month,
-        status__in=['approved', 'completed']
-    ):
-        revenue_this_month += booking.calculate_total_price()
-    
     context = {
         'today': today,
-        'stats': {
-            'bookings_today': bookings_today,
-            'bookings_pending': bookings_pending,
-            'bookings_this_month': bookings_this_month,
-            'equipment_available': equipment_available,
-            'equipment_total': equipment_total,
-            'equipment_maintenance': equipment_maintenance,
-            'studio_total': studio_total,
-            'staff_active': staff_active,
-            'revenue_this_month': revenue_this_month,
-        },
+        'stats': stats,
         'recent_bookings': recent_bookings,
         'ending_today': ending_today,
         'pending_bookings': pending_bookings,
-        'equipment_total': equipment_total, # Pass directly to debug
-        'equipment_available': equipment_available,
+        'equipment_total': stats['equipment_total'], 
+        'equipment_available': stats['equipment_available'],
     }
     
     return render(request, 'rentals/dashboard.html', context)

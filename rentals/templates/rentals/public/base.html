@@ -228,6 +228,10 @@
                             href="{% url 'studios' %}">สตูดิโอ</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if 'vehicles' in request.path %}active{% endif %}"
+                            href="{% url 'vehicles' %}">ยานพาหนะ</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if 'catalog' in request.path %}active{% endif %}"
                             href="{% url 'equipment_catalog' %}">เช่าอุปกรณ์</a>
                     </li>

@@ -15,6 +15,7 @@ urlpatterns = [
     path('studios/book/<int:studio_id>/', public_views.studio_booking, name='studio_booking'),
     path('packages/', public_views.packages, name='packages'),
     path('packages/<int:package_id>/', public_views.package_detail, name='package_detail'),
+    path('vehicles/', public_views.vehicles, name='vehicles'),
     path('portfolio/', public_views.portfolio, name='portfolio'),
     path('faq/', public_views.faq, name='faq'),
     path('contact/', public_views.contact, name='contact'),

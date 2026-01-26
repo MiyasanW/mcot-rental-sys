@@ -58,6 +58,7 @@ class Product(models.Model):
         ('lighting', 'ไฟ (Lighting)'),
         ('sound', 'เสียง (Sound)'),
         ('grip', 'อุปกรณ์ประกอบ (Grip)'),
+        ('vehicle', 'ยานพาหนะ (Vehicle)'), # New Category
         ('other', 'อื่นๆ (Other)'),
     ]
 
@@ -94,6 +95,7 @@ class Product(models.Model):
             'lighting': 'fas fa-lightbulb',
             'sound': 'fas fa-microphone',
             'grip': 'fas fa-columns',
+            'vehicle': 'fas fa-truck-moving', # Truck Icon
             'other': 'fas fa-box'
         }
         return icons.get(self.category, 'fas fa-box')
@@ -241,9 +243,33 @@ class Booking(models.Model):
         default='draft',
         verbose_name="สถานะ"
     )
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+        
+        if not self.start_time or not self.end_time:
+            return
 
-    @property
-    def is_overdue(self):
+        # 1. Check Date Range
+        if self.start_time >= self.end_time:
+            raise ValidationError("วันเวลาเริ่มต้มต้องก่อนวันเวลาสิ้นสุด")
+
+        # 2. Check Resource Conflict (Staff / Studio) via Service
+        # Note: M2M checks require instance to be saved first.
+        if self.pk:
+            from rentals.services.availability import AvailabilityService
+            
+            # Check Staff
+            for staff in self.staff.all():
+                is_valid, conflict = AvailabilityService.check_resource_overlap('staff', staff, self.start_time, self.end_time, exclude_booking_id=self.pk)
+                if not is_valid:
+                    raise ValidationError(f"พนักงาน '{staff.name}' ติดงานแล้วในช่วงเวลาที่เลือก (Booking #{conflict.id})")
+            
+            # Check Studios
+            for studio in self.studios.all():
+                is_valid, conflict = AvailabilityService.check_resource_overlap('studios', studio, self.start_time, self.end_time, exclude_booking_id=self.pk)
+                if not is_valid:
+                    raise ValidationError(f"สตูดิโอ '{studio.name}' ไม่ว่างในช่วงเวลาที่เลือก (Booking #{conflict.id})")
         """
         ตรวจสอบว่าจองนี้เกินกำหนดส่งคืนหรือไม่
         """

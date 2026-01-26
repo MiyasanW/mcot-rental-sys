@@ -292,6 +292,49 @@ def packages(request):
         'packages': packages
     })
 
+def vehicles(request):
+    """
+    แสดงรายการยานพาหนะกองถ่าย (Production Vehicles)
+    """
+    # 1. รับค่า Date Filter (เหมือน Catalog)
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    vehicles = Product.objects.filter(category='vehicle', is_active=True).order_by('name')
+    
+    # 2. Logic คำนวณจำนวนว่าง (Reused from Catalog)
+    search_start_date = None
+    search_end_date = None
+    
+    if not start_date or not end_date:
+         today = timezone.localtime().date()
+         start_date = today.strftime("%Y-%m-%d")
+         end_date = today.strftime("%Y-%m-%d")
+
+    if start_date and end_date:
+        try:
+            search_start_date = datetime.strptime(start_date, "%Y-%m-%d")
+            search_end_date = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            
+            from rentals.services.availability import AvailabilityService
+            for v in vehicles:
+                v.calculated_remaining = AvailabilityService.get_available_quantity(v, search_start_date, search_end_date)
+                v.is_date_filtered = True
+        except ValueError:
+            pass
+            
+    if not search_start_date:
+        for v in vehicles:
+            v.calculated_remaining = v.quantity
+            v.is_date_filtered = False
+
+    return render(request, 'rentals/public/vehicles.html', {
+        'vehicles': vehicles,
+        'search_start_date': start_date,
+        'search_end_date': end_date,
+        'today_date': timezone.localtime().strftime("%Y-%m-%d")
+    })
+
 def portfolio(request):
     """
     หน้าผลงานที่ผ่านมา (Portfolio)

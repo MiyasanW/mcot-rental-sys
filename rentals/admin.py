@@ -440,7 +440,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
             'classes': ('tab',), # Tab 3
         }),
         ('⚙️ ระบบ (System)', {
-            'fields': ('created_at', 'updated_at'), # Full payment slip upload here
+            'fields': ('returned_at', 'created_at', 'updated_at'), # Full payment slip upload here
             'classes': ('tab',), # Tab 4
         }),
     )
@@ -458,6 +458,11 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
                 NotificationService.send_notification(obj, 'pending_deposit')
             elif obj.status == 'approved':
                 NotificationService.send_notification(obj, 'approved')
+            elif obj.status == 'completed' and not obj.returned_at:
+                # Auto-set Return Time if not set
+                from django.utils import timezone
+                obj.returned_at = timezone.now()
+                self.message_user(request, f"✨ ระบบบันทึกเวลาคืนของอัตโนมัติ: {obj.returned_at.strftime('%d/%m/%Y %H:%M')}", level='SUCCESS')
                 
         super().save_model(request, obj, form, change)
     

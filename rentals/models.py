@@ -246,19 +246,40 @@ class Booking(models.Model):
     def is_overdue(self):
         """
         ตรวจสอบว่าจองนี้เกินกำหนดส่งคืนหรือไม่
-        เงื่อนไข: สถานะเป็น 'active' และเวลาสิ้นสุดน้อยกว่าเวลาปัจจุบัน
         """
         from django.utils import timezone
-        # ต้องเช็คด้วยว่ามี end_time ไหม เพื่อป้องกัน Error
-        if self.status == 'active' and self.end_time and self.end_time < timezone.now():
-            return True
+        now = timezone.now()
+        
+        # 0. ไม่มีวันสิ้นสุด = ไม่เกิน
+        if not self.end_time:
+            return False
+
+        # 1. ถ้าคืนแล้ว (Completed) ให้ดูวันที่คืนจริง
+        if self.status == 'completed' and self.returned_at:
+            # คืนจริงช้ากว่ากำหนด -> Overdue (Historical)
+            return self.returned_at > self.end_time
+            
+        # 2. ถ้าสถานะเป็น Active (ยังไม่คืน)
+        if self.status == 'active':
+            return now > self.end_time
+            
+        # สถานะอื่น (Draft, Cancelled, etc.) ไม่นับว่า Overdue
         return False
+        
     created_by = models.ForeignKey(
         'auth.User',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         verbose_name="จองโดย"
+    )
+    
+    # Actual Return Time (for backdating)
+    returned_at = models.DateTimeField(
+        null=True, 
+        blank=True, 
+        verbose_name="วันที่คืนจริง (Actual Return Date)",
+        help_text="ระบุเมื่อมีการคืนของล่าช้าหรือคืนก่อนกำหนด (หากว่างไว้ ระบบจะใช้เวลาปัจจุบันเมื่อกดจบงาน)"
     )
     
     # Timestamps

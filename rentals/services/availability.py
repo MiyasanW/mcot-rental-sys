@@ -139,6 +139,7 @@ class AvailabilityService:
         ตรวจสอบความพร้อมของ 'แพ็คเกจ'
         โดยการ Loop เช็คสินค้าทุกชิ้นที่อยู่ในแพ็คเกจนั้นว่าว่างพอหรือไม่
         """
+        errors = []
         for pkg_item in package.items.all():
             # จำนวนที่ต้องใช้ = (จำนวนในแพ็คเกจ x จำนวนชุดที่ลูกค้าจอง)
             required_qty = pkg_item.quantity * requested_quantity
@@ -150,7 +151,11 @@ class AvailabilityService:
                 exclude_booking_id
             )
             if not is_valid:
-                return False, f"แพ็คเกจไม่พร้อม: {msg}"
+                errors.append(msg)
+        
+        if errors:
+            # รวมรายการที่ขาดทั้งหมดไว้ในข้อความเดียว
+            return False, f"แพ็คเกจไม่พร้อม: {'; '.join(errors)}"
         
         return True, ""
 
@@ -163,6 +168,7 @@ class AvailabilityService:
         if not start_time or not end_time:
             return False, "กรุณาระบุวันเวลารับ-คืนของ"
             
+        errors = []
         for item in cart:
             quantity = item['quantity']
             
@@ -176,6 +182,9 @@ class AvailabilityService:
                 is_valid, error_msg = AvailabilityService.check_availability(product, start_time, end_time, quantity)
 
             if not is_valid:
-                return False, error_msg
+                errors.append(error_msg)
                 
+        if errors:
+            return False, "เกิดข้อผิดพลาด: " + "; ".join(errors)
+            
         return True, ""

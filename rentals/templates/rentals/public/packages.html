@@ -19,8 +19,10 @@
                 <div class="position-absolute top-0 start-50 translate-middle">
                     <span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm">ขายดี ⭐</span>
                 </div>
-                <div class="card-body p-5 text-center text-white">
-                    <h5 class="fw-bold text-white-50">{{ package.name }}</h5>
+                <div class="card-body p-5 text-center text-white d-flex flex-column h-100">
+                    <a href="{% url 'package_detail' package.id %}" class="text-decoration-none">
+                        <h5 class="fw-bold text-white-50 hover-text-white transition-all">{{ package.name }}</h5>
+                    </a>
                     <h2 class="display-4 fw-bold text-white my-3">฿{{ package.price|floatformat:0 }}</h2>
                     <p class="text-white-50 mb-4">{{ package.short_description|default:"" }}</p>
                     <hr class="w-25 mx-auto border-light mb-4">
@@ -32,30 +34,60 @@
                         </li>
                         {% endfor %}
                     </ul>
-                    <a href="/contact/?package={{ package.id }}"
-                        class="btn btn-light text-brand fw-bold rounded-pill w-100 py-2 shadow">จองแพ็คเกจนี้</a>
+
+                    <div class="mt-auto d-grid gap-2">
+                        <a href="{% url 'package_detail' package.id %}"
+                            class="btn btn-outline-light rounded-pill btn-sm fw-bold">
+                            ดูรายละเอียด
+                        </a>
+                        <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="btn btn-light text-brand fw-bold rounded-pill w-100 py-2 shadow">
+                                <i class="fas fa-cart-plus me-2"></i> จองแพ็คเกจนี้
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
         {% else %}
         <!-- Standard Card -->
         <div class="col-md-4">
-            <div class="card border-0 shadow h-100 hover-up">
-                <div class="card-body p-4 text-center">
-                    <h5 class="fw-bold text-muted">{{ package.name }}</h5>
+            <div class="card border-0 shadow h-100 hover-up bg-white rounded-4 overflow-hidden">
+                <div class="card-body p-4 text-center d-flex flex-column h-100">
+                    <a href="{% url 'package_detail' package.id %}" class="text-decoration-none">
+                        <h5 class="fw-bold text-dark hover-text-primary transition-all">{{ package.name }}</h5>
+                    </a>
                     <h2 class="display-5 fw-bold text-brand my-3">฿{{ package.price|floatformat:0 }}</h2>
-                    <p class="text-muted mb-4">{{ package.short_description|default:"" }}</p>
-                    <hr class="w-25 mx-auto mb-4">
-                    <ul class="list-unstyled mb-4 text-start d-inline-block">
-                        {% for item in package.items.all %}
-                        <li class="mb-2">
+                    <p class="text-muted mb-4 small">{{ package.short_description|default:"" }}</p>
+                    <hr class="w-25 mx-auto mb-4 border-muted opacity-25">
+
+                    <ul class="list-unstyled mb-4 text-start d-inline-block mx-auto">
+                        {% for item in package.items.all|slice:":3" %}
+                        <li class="mb-2 small text-muted">
                             <i class="{{ item.product.get_icon_class }} text-success me-2"></i>
                             {{ item.product.name }} ({{ item.quantity }})
                         </li>
                         {% endfor %}
+                        {% if package.items.count > 3 %}
+                        <li class="small text-muted fst-italic ps-4">+ อีก {{ package.items.count|add:"-3" }} รายการ
+                        </li>
+                        {% endif %}
                     </ul>
-                    <a href="/contact/?package={{ package.id }}"
-                        class="btn btn-outline-brand rounded-pill w-100">จองแพ็คเกจนี้</a>
+
+                    <div class="mt-auto d-grid gap-2">
+                        <a href="{% url 'package_detail' package.id %}"
+                            class="btn btn-outline-secondary rounded-pill btn-sm fw-bold">
+                            ดูรายละเอียด
+                        </a>
+                        <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-brand rounded-pill w-100 fw-bold">
+                                <i class="fas fa-cart-plus me-2"></i> จองแพ็คเกจนี้
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

@@ -143,22 +143,45 @@ class AvailabilityService:
         return True, None
 
     @staticmethod
+    def check_package_availability(package, start_time, end_time, requested_quantity=1, exclude_booking_id=None):
+        """
+        Checks if a package can be booked by checking availability of ALL its contents.
+        """
+        for pkg_item in package.items.all():
+            required_qty = pkg_item.quantity * requested_quantity
+            is_valid, msg = AvailabilityService.check_availability(
+                pkg_item.product, 
+                start_time, 
+                end_time, 
+                required_qty, 
+                exclude_booking_id
+            )
+            if not is_valid:
+                return False, f"แพ็คเกจไม่พร้อม: {msg}"
+        
+        return True, ""
+
+    @staticmethod
     def validate_cart(cart, start_time, end_time):
         """
         Validates an entire cart against the requested time range.
-        
-        Returns:
-            (bool, str): (True, "") if all items are available.
-                         (False, "Error message for first invalid item") if any fail.
+        Handles both Products and Packages.
         """
         if not start_time or not end_time:
             return False, "กรุณาระบุวันเวลารับ-คืนของ"
             
         for item in cart:
-            product = item['product']
             quantity = item['quantity']
             
-            is_valid, error_msg = AvailabilityService.check_availability(product, start_time, end_time, quantity)
+            if item.get('type') == 'package':
+                # Handle Package
+                package = item['package']
+                is_valid, error_msg = AvailabilityService.check_package_availability(package, start_time, end_time, quantity)
+            else:
+                # Handle Product (Default)
+                product = item['product']
+                is_valid, error_msg = AvailabilityService.check_availability(product, start_time, end_time, quantity)
+
             if not is_valid:
                 return False, error_msg
                 

@@ -34,7 +34,7 @@
                 สำหรับการจองในช่วงเวลาที่คุณเลือก
             </p>
 
-            <form action="{% url 'cart_add' product.id %}" method="POST">
+            <form action="{{ form_action }}" method="POST">
                 {% csrf_token %}
                 <input type="hidden" name="quantity" value="{{ quantity }}">
                 <input type="hidden" name="start_date" value="{{ new_start_date }}">

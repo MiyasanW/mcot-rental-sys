@@ -64,13 +64,24 @@ class BookingService:
                 booking = Booking.objects.create(**booking_data)
                 
                 # Create booking items from cart
+                # Create booking items from cart (Products & Packages)
+                from rentals.models import BookingPackage
+
                 for item in cart:
-                    BookingItem.objects.create(
-                        booking=booking,
-                        product=item['product'],
-                        quantity=item['quantity'],
-                        price_at_booking=item['price']
-                    )
+                    if item.get('type') == 'package':
+                        BookingPackage.objects.create(
+                            booking=booking,
+                            package=item['package'],
+                            quantity=item['quantity'],
+                            price_at_booking=item['price']
+                        )
+                    else:
+                        BookingItem.objects.create(
+                            booking=booking,
+                            product=item['product'],
+                            quantity=item['quantity'],
+                            price_at_booking=item['price']
+                        )
                 
                 # Invalidate Cache (Optional but good practice if we had a key strategy)
                 # AvailabilityService.invalidate_availability_cache(...)

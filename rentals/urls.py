@@ -14,12 +14,15 @@ urlpatterns = [
     path('studios/<int:studio_id>/', public_views.studio_detail, name='studio_detail'),
     path('studios/book/<int:studio_id>/', public_views.studio_booking, name='studio_booking'),
     path('packages/', public_views.packages, name='packages'),
+    path('packages/<int:package_id>/', public_views.package_detail, name='package_detail'),
     path('portfolio/', public_views.portfolio, name='portfolio'),
     path('faq/', public_views.faq, name='faq'),
     path('contact/', public_views.contact, name='contact'),
     
     # Cart & Checkout
+    path('cart/add/package/<int:package_id>/', public_views.cart_add_package, name='cart_add_package'),
     path('cart/add/<int:product_id>/', public_views.cart_add, name='cart_add'),
+    path('cart/remove/package/<int:package_id>/', public_views.cart_remove_package, name='cart_remove_package'),
     path('cart/remove/<int:product_id>/', public_views.cart_remove, name='cart_remove'),
     path('cart/', public_views.cart_detail, name='cart_detail'),
     path('checkout/', public_views.checkout, name='checkout'),
@@ -43,6 +46,7 @@ urlpatterns = [
     path('api/notifications/', views.get_notifications, name='get_notifications'),
     path('api/notifications/read/<int:notification_id>/', views.mark_notification_read, name='mark_notification_read'),
     path('api/notifications/read/all/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
+    path('api/check/package/<int:package_id>/', public_views.check_package_availability_api, name='check_package_availability_api'),
 
     path('reports/', reports_views.reports_dashboard, name='reports_dashboard'),
     path('reports/maintenance/', reports_views.reports_maintenance, name='reports_maintenance'),

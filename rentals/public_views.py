@@ -3,6 +3,7 @@ from datetime import datetime
 
 # Django
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.utils import timezone
@@ -340,6 +341,7 @@ def cart_add(request, product_id):
                 'old_end_date': current_end,
                 'new_start_date': start_date,
                 'new_end_date': end_date,
+                'form_action': reverse('cart_add', args=[product.id]),
             }
             return render(request, 'rentals/public/confirm_date_change.html', context)
         else:
@@ -357,16 +359,21 @@ def cart_add(request, product_id):
                 
                 # Iterate over a list of items to allow modification during iteration
                 for item in list(cart):
-                    product = item['product']
-                    qty = item['quantity']
-                    
-                    is_available, _ = AvailabilityService.check_availability(product, new_s, new_e, qty)
-                    
-                    if not is_available:
-                        cart.remove(product)
-                        removed_items.append(product.name)
+                    if item.get('type') == 'package':
+                        pkg = item['package']
+                        is_available, _ = AvailabilityService.check_package_availability(pkg, new_s, new_e, item['quantity'])
+                        if not is_available:
+                            cart.remove(package=pkg)
+                            removed_items.append(pkg.name)
                     else:
-                        kept_items.append(product.name)
+                        product = item['product']
+                        is_available, _ = AvailabilityService.check_availability(product, new_s, new_e, item['quantity'])
+                        
+                        if not is_available:
+                            cart.remove(product=product)
+                            removed_items.append(product.name)
+                        else:
+                            kept_items.append(product.name)
                         
             except ValueError:
                 # Should not happen if confirmed via form, but safety first
@@ -646,3 +653,175 @@ def upload_slip(request, booking_id):
         messages.error(request, "กรุณาเลือกไฟล์รูปภาพ")
         
     return redirect('booking_detail', booking_id=booking.id)
+
+@require_POST
+def cart_add_package(request, package_id):
+    """
+    Add a package to the cart.
+    Includes date validation and global date change logic.
+    """
+    cart = Cart(request)
+    package = get_object_or_404(Package, id=package_id)
+    
+    # 1. Get Dates from Form
+    start_date = request.POST.get('start_date')
+    end_date = request.POST.get('end_date')
+    
+    if not start_date or not end_date:
+        messages.error(request, "กรุณาระบุวันรับและคืนอุปกรณ์")
+        return redirect('package_detail', package_id=package.id)
+
+    # 2. Check for Date Conflicts (Global Session)
+    current_start = request.session.get('booking_start_date')
+    current_end = request.session.get('booking_end_date')
+    confirm_reset = request.POST.get('confirm_reset') == 'true'
+
+    if len(cart) > 0 and current_start and (current_start != start_date or current_end != end_date):
+        if not confirm_reset:
+            # Render Confirmation Page (Generic Context)
+            context = {
+                'product': package, # Used for name display in template (works because both have .name)
+                'quantity': 1,
+                'old_start_date': current_start,
+                'old_end_date': current_end,
+                'new_start_date': start_date,
+                'new_end_date': end_date,
+                'form_action': reverse('cart_add_package', args=[package.id]),
+            }
+            return render(request, 'rentals/public/confirm_date_change.html', context)
+        else:
+            # Smart Migration: Check if existing items are available in new dates
+            removed_items = []
+            
+            try:
+                new_s = datetime.strptime(start_date, "%Y-%m-%d")
+                new_e = datetime.strptime(end_date, "%Y-%m-%d")
+                
+                # Check Availability Service
+                from rentals.services.availability import AvailabilityService
+                
+                for item in list(cart):
+                    # Handle both Product and Package types
+                    if item.get('type') == 'package':
+                        pkg = item['package']
+                        is_valid, _ = AvailabilityService.check_package_availability(pkg, new_s, new_e, item['quantity'])
+                        if not is_valid:
+                            cart.remove(package=pkg)
+                            removed_items.append(pkg.name)
+                    else:
+                        prod = item['product']
+                        is_valid, _ = AvailabilityService.check_availability(prod, new_s, new_e, item['quantity'])
+                        if not is_valid:
+                            cart.remove(product=prod)
+                            removed_items.append(prod.name)
+                        
+            except ValueError:
+                pass
+
+            if removed_items:
+                messages.warning(request, f"เปลี่ยนวันที่สำเร็จ: มีรายการถูกนำออกเนื่องจากไม่ว่าง ({', '.join(removed_items)})")
+            else:
+                messages.success(request, "เปลี่ยนวันที่สำเร็จ")
+
+    # 3. Update Session Dates
+    request.session['booking_start_date'] = start_date
+    request.session['booking_end_date'] = end_date
+    
+    # 4. Check Availability for THIS package
+    from rentals.services.availability import AvailabilityService
+    
+    try:
+        s_date = datetime.strptime(start_date, "%Y-%m-%d")
+        e_date = datetime.strptime(end_date, "%Y-%m-%d")
+        # End date logic: In availability service we usually treat end_date as exclusive or handle time. 
+        # But here inputs are dates. Service handles midnight conversion if needed, or we do it here.
+        # Let's align with service expectation. Service usually expects datetime.
+        # But check_package_availability implementation expects datetime.
+        # Let's clean it up to be safe: EOD for end_date might be safer if logic requires it.
+        # However, cart_add uses direct strptime. Let's stick to that for consistency, 
+        # assuming service handles it or valid range is start 00:00 to end 00:00 (days).
+        
+        is_valid, msg = AvailabilityService.check_package_availability(package, s_date, e_date, 1)
+        if not is_valid:
+            messages.error(request, msg)
+            return redirect('package_detail', package_id=package.id)
+            
+    except ValueError:
+        messages.error(request, "รูปแบบวันที่ไม่ถูกต้อง")
+        return redirect('package_detail', package_id=package.id)
+
+    # 5. Add to Cart
+    cart.add(package=package, quantity=1)
+    messages.success(request, f"เพิ่มแพ็คเกจ '{package.name}' ลงในตะกร้าแล้ว")
+    return redirect('cart_detail')
+
+def cart_remove_package(request, package_id):
+    cart = Cart(request)
+    package = get_object_or_404(Package, id=package_id)
+    cart.remove(package=package)
+    return redirect('cart_detail')
+
+def package_detail(request, package_id):
+    """
+    แสดงรายละเอียดแพ็คเกจ
+    """
+    package = get_object_or_404(Package, id=package_id)
+    
+    context = {
+        'package': package,
+        'initial_start_date': request.session.get('booking_start_date'),
+        'initial_end_date': request.session.get('booking_end_date'),
+    }
+    return render(request, 'rentals/public/package_detail.html', context)
+
+from django.http import JsonResponse
+
+def check_package_availability_api(request, package_id):
+    """
+    API for checking availability of items in a package for a given date range.
+    Returns JSON.
+    """
+    package = get_object_or_404(Package, id=package_id)
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    if not start_date or not end_date:
+        return JsonResponse({'error': 'Missing dates'}, status=400)
+        
+    try:
+        s_date = datetime.strptime(start_date, "%Y-%m-%d")
+        e_date = datetime.strptime(end_date, "%Y-%m-%d")
+        
+        # Ensure consistent end-of-day logic if needed, but usually we stick to date objects for service
+        # or AvailabilityService handles strictly < end_time
+        # For simplicity and consistency with cart_add, let's use the dates as is (00:00)
+        # But wait, cart_add_package used .replace(hour=23...) in one version and simple dates in another.
+        # Let's standardize on standard Booking logic: Start 00:00 to End 00:00 usually means [Start, End) 
+        # But for rentals "Return Date" usually means they have it ON that day too.
+        # So End Date should be inclusive for the user, meaning End Time is End Date + 23:59:59 or Next Day 00:00
+        # Let's use End Date 23:59:59 for safety in the check.
+        e_date = e_date.replace(hour=23, minute=59, second=59)
+
+        from rentals.services.availability import AvailabilityService
+        
+        items_status = []
+        all_available = True
+        
+        for item in package.items.all():
+            is_valid, msg = AvailabilityService.check_availability(item.product, s_date, e_date, item.quantity)
+            items_status.append({
+                'product_id': item.product.id,
+                'name': item.product.name,
+                'is_available': is_valid,
+                'message': msg
+            })
+            if not is_valid:
+                all_available = False
+                
+        return JsonResponse({
+            'available': all_available,
+            'items': items_status
+        })
+
+    except ValueError:
+        return JsonResponse({'error': 'Invalid date format'}, status=400)

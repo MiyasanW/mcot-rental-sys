@@ -309,6 +309,18 @@ class StudioAdmin(ModelAdmin, SimpleHistoryAdmin):
         super().save_model(request, obj, form, change)
 
 
+class BookingPackageInline(TabularInline):
+    """
+    ตารางรายการแพ็คเกจในใบจอง
+    """
+    from .models import BookingPackage
+    model = BookingPackage
+    extra = 1
+    autocomplete_fields = ['package']
+    verbose_name = "รายการแพ็คเกจ (Package)"
+    verbose_name_plural = "รายการแพ็คเกจ (Packages)"
+    tab = True
+    
 class BookingItemInline(TabularInline):
     """
     ตารางรายการสินค้าในหน้า Booking (Unfold Theme)
@@ -320,7 +332,6 @@ class BookingItemInline(TabularInline):
     verbose_name_plural = "รายการสินค้า (Booking Items - แก้ไขจำนวน/ราคา)"
     tab = True # แยกเป็น Tab เพื่อความสะอาด
 
-    tab = True # แยกเป็น Tab เพื่อความสะอาด
 
 class OverdueListFilter(admin.SimpleListFilter):
     """
@@ -354,7 +365,7 @@ class BookingAdmin(ModelAdmin, SimpleHistoryAdmin):
     การจัดการหน้า Admin สำหรับการจอง (Unfold Theme)
     """
     form = BookingAdminForm
-    inlines = [BookingItemInline]
+    inlines = [BookingPackageInline, BookingItemInline]
 
     # Use Unfold's better Date/Time Picker -> Handled in BookingAdminForm now
     # formfield_overrides = {

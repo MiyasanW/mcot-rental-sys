@@ -284,6 +284,13 @@ class Booking(models.Model):
         verbose_name="พนักงาน",
         related_name='bookings'
     )
+    packages = models.ManyToManyField(
+        'Package',
+        through='BookingPackage',
+        blank=True,
+        verbose_name="แพ็คเกจ",
+        related_name='bookings'
+    )
     
     def calculate_total_price(self):
         """
@@ -638,3 +645,23 @@ class Notification(models.Model):
         
     def __str__(self):
         return f"{self.recipient} - {self.message}"
+
+class BookingPackage(models.Model):
+    """
+    รายการแพ็คเกจในใบจอง (Package + Quantity)
+    """
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name='booked_packages')
+    package = models.ForeignKey(Package, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    price_at_booking = models.DecimalField(max_digits=10, decimal_places=2, null=True, help_text="ราคาต่อหน่วย ณ วันที่จอง")
+
+    def save(self, *args, **kwargs):
+        if not self.price_at_booking and self.package:
+            self.price_at_booking = self.package.price
+        super().save(*args, **kwargs)
+
+    def total_price(self):
+        return (self.price_at_booking or 0) * self.quantity
+    
+    def __str__(self):
+        return f"{self.package.name} ({self.quantity})"

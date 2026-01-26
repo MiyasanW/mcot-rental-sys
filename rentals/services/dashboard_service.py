@@ -10,11 +10,26 @@ import logging
 logger = logging.getLogger(__name__)
 
 class DashboardService:
+    """
+    Service สำหรับรวบรวมข้อมูลสถิติและข้อมูลเพื่อแสดงผลใน Dashboard
+    ทั้งส่วนของ Admin Dashboard และ Staff Dashboard
+    """
+    
     @staticmethod
     def get_admin_dashboard_stats():
+        """
+        รวบรวมสถิติภาพรวมสำหรับ Admin Dashboard
+        ประกอบด้วย:
+        1. จำนวนการจอง (วันนี้, รออนุมัติ, เดือนนี้)
+        2. จำนวนอุปกรณ์และพนักงานที่พร้อมใช้งาน
+        3. ยอดรายได้ประจำเดือน
+        4. ข้อมูลกราฟรายได้ย้อนหลัง 7 วัน
+        5. สัดส่วนสถานะการจอง
+        6. อัตราการเติบโตเทียบกับเดือนก่อนหน้า
+        """
         today = timezone.now().date()
         
-        # 1. Basic Counts
+        # 1. Basic Counts (จำนวนพื้นฐาน)
         stats = {
             'bookings_today': Booking.objects.filter(start_time__date=today).count(),
             'bookings_pending': Booking.objects.filter(status='draft').count(),
@@ -24,7 +39,7 @@ class DashboardService:
             'staff_active': User.objects.filter(is_staff=True, is_active=True).count(),
         }
         
-        # 2. Revenue Calculation
+        # 2. Revenue Calculation (คำนวณรายได้เดือนนี้)
         revenue_this_month = 0
         for booking in Booking.objects.filter(
             start_time__year=today.year, 
@@ -35,7 +50,7 @@ class DashboardService:
             
         stats['revenue_this_month'] = revenue_this_month
         
-        # 3. Revenue Trend (7 Days)
+        # 3. Revenue Trend (7 Days) (แนวโน้มรายได้ 7 วันย้อนหลัง)
         days = []
         revenue_trend = []
         for i in range(6, -1, -1):
@@ -49,7 +64,7 @@ class DashboardService:
         stats['chart_labels'] = days
         stats['chart_revenue'] = revenue_trend
 
-        # 4. Status Distribution
+        # 4. Status Distribution (สัดส่วนสถานะงาน)
         stats['status_counts'] = {
             'draft': Booking.objects.filter(status='draft').count(),
             'approved': Booking.objects.filter(status='approved').count(),
@@ -58,7 +73,7 @@ class DashboardService:
             'problem': Booking.objects.filter(status='problem').count(),
         }
         
-        # 5. Growth Calculation
+        # 5. Growth Calculation (คำนวณอัตราการเติบโตเทียบเดือนก่อน)
         # Calculate Last Month Revenue
         first_day_this_month = today.replace(day=1)
         last_month_end = first_day_this_month - timedelta(days=1)
@@ -84,13 +99,16 @@ class DashboardService:
 
     @staticmethod
     def get_recent_bookings(limit=5):
+        """
+        ดึงข้อมูลการจองล่าสุด พร้อมจัดรูปแบบข้อมูลให้พร้อมแสดงผล
+        """
         recent_bookings = Booking.objects.select_related('created_by').annotate(
             items_count=Count('items')
         ).order_by('-created_at')[:limit]
         
         clean_bookings = []
         for b in recent_bookings:
-            # Resolve Customer Name
+            # Resolve Customer Name (หาชื่อลูกค้าจาก User หรือ Username)
             if b.created_by:
                 initial = b.created_by.first_name[:1] if b.created_by.first_name else b.created_by.username[:1]
                 name = b.created_by.first_name or b.created_by.username
@@ -114,6 +132,9 @@ class DashboardService:
 
     @staticmethod
     def get_recent_logs(limit=10):
+        """
+        ดึงข้อมูล Log การใช้งานระบบล่าสุด (Audit Logs)
+        """
         raw_logs = LogEntry.objects.select_related('user', 'content_type').order_by('-action_time')[:limit]
         recent_logs = []
         
@@ -149,6 +170,10 @@ class DashboardService:
     
     @staticmethod
     def get_staff_dashboard_stats():
+        """
+        รวบรวมสถิติสำหรับ Staff Dashboard
+        (เน้นข้อมูลการปฏิบัติงาน เช่น อุปกรณ์ซ่อม, สตูดิโอ, งานวันนี้)
+        """
         today = timezone.now().date()
         stats = {
             'bookings_today': Booking.objects.filter(start_time__date=today).count(),

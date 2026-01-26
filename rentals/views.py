@@ -207,133 +207,38 @@ def booking_api(request):
 
 
 @staff_member_required
+
+@staff_member_required
 def staff_quotation(request, booking_id):
     """
     สร้างใบเสนอราคาสำหรับ Booking ที่ระบุ
     """
-    booking = get_object_or_404(Booking, id=booking_id)
+    from rentals.services.document_service import DocumentService
     
-    # คำนวณวัน
-    duration = booking.end_time - booking.start_time
-    days = duration.total_seconds() / (24 * 3600)
-    if days < 1:
-        days = 1
-    else:
-        days = int(days) + (1 if days % 1 > 0 else 0)
-    
-    # รวบรวมรายการ
-    items = []
-    
-    # Equipment
-    # Equipment (จากที่ Assign แล้ว)
-    for eq in booking.equipment.all():
-        product_name = eq.product.name if eq.product else "Unknown Item"
-        product_price = eq.product.price if eq.product else 0
-        items.append({
-            'name': product_name,
-            'details': f"S/N: {eq.serial_number}",
-            'price': product_price,
-            'total': product_price * days,
-            'type': 'Equipment'
-        })
-        
-    # Booking Items (จากที่ลูกค้าเลือก แต่ยังไม่ได้ Assign Serial)
-    # เฉพาะกรณีที่ยังไม่ได้ Assign equipment (เพื่อไม่ให้ซ้ำ)
-    # หรือถ้าเราเปลี่ยน Logic การคิดเงิน 
-    if not booking.equipment.exists():
-        for item in booking.items.all():
-            items.append({
-                'name': item.product.name,
-                'details': f"Quantity: {item.quantity}",
-                'price': item.price_at_booking or item.product.price,
-                'total': item.total_price() * days,
-                'type': 'Product'
-            })
-        
-    # Studios
-    for st in booking.studios.all():
-        items.append({
-            'name': st.name,
-            'details': "Studio rental",
-            'price': st.daily_rate,
-            'total': st.daily_rate * days,
-            'type': 'Studio'
-        })
-
-    # คำนวณยอดรวม
-    from decimal import Decimal
-    subtotal = sum(item['total'] for item in items)
-    vat = subtotal * Decimal('0.07')
-    grand_total = subtotal + vat
-    
-    context = {
-        'booking': booking,
-        'items': items,
-        'days': int(days),
-        'subtotal': subtotal,
-        'vat': vat,
-        'grand_total': grand_total,
-    }
-    
-    return render(request, 'rentals/staff/quotation.html', context)
+    # ดึงข้อมูลผ่าน Service
+    # Note: Service ใช้ .get() ถ้าไม่เจอจะ Error 500
+    # แต่ปกติในหน้า Staff เราเข้าผ่าน Link ที่ Valid อยู่แล้ว
+    try:
+        context = DocumentService.generate_quotation_context(booking_id)
+        return render(request, 'rentals/staff/quotation.html', context)
+    except Exception:
+        # Fallback หรือ 404
+        from django.http import Http404
+        raise Http404("Booking not found")
 
 @staff_member_required
 def staff_work_order(request, booking_id):
     """
     สร้างใบเบิกของ/ใบงาน (Work Order) สำหรับ Booking
     """
-    booking = get_object_or_404(Booking, id=booking_id)
+    from rentals.services.document_service import DocumentService
     
-    # คำนวณวัน
-    duration = booking.end_time - booking.start_time
-    days = duration.total_seconds() / (24 * 3600)
-    if days < 1:
-        days = 1
-    else:
-        days = int(days) + (1 if days % 1 > 0 else 0)
-    
-    # รวบรวมรายการ (เน้น Serial Number)
-    items = []
-    
-    # Equipment
-    for eq in booking.equipment.all():
-        product_name = eq.product.name if eq.product else "Unknown Item"
-        items.append({
-            'name': product_name,
-            'details': f"S/N: {eq.serial_number}",
-            'type': 'Equipment',
-            'qty': 1, # สมมติ 1 ชิ้นต่อ record
-            'unit': 'ชุด/ชิ้น'
-        })
-
-    # ถ้ายังไม่ได้ assign serial ให้แสดงรายการที่จองแทน
-    if not booking.equipment.exists():
-        for item in booking.items.all():
-            items.append({
-                'name': item.product.name,
-                'details': "Waiting for assignment",
-                'type': 'Product',
-                'qty': item.quantity,
-                'unit': 'ชุด/ชิ้น'
-            })
-        
-    # Studios (ถ้าต้องเตรียมห้อง)
-    for st in booking.studios.all():
-        items.append({
-            'name': st.name,
-            'details': "Studio Set",
-            'type': 'Studio',
-            'qty': 1,
-            'unit': 'ห้อง'
-        })
-
-    context = {
-        'booking': booking,
-        'items': items,
-        'days': int(days),
-    }
-    
-    return render(request, 'rentals/staff/work_order.html', context)
+    try:
+        context = DocumentService.generate_work_order_context(booking_id)
+        return render(request, 'rentals/staff/work_order.html', context)
+    except Exception:
+        from django.http import Http404
+        raise Http404("Booking not found")
 
 # --- Notification API ---
 

@@ -6,55 +6,48 @@ from .notify import send_line_notify
 
 class BookingService:
     """
-    Service layer for handling booking creation and related operations.
-    Centralizes booking logic to keep views thin.
+    Service สำหรับจัดการการจอง (Booking)
+    รวม Logic การสร้างจองจากตะกร้าสินค้า, การคำนวณราคา, และการแจ้งเตือน
     """
     
     @staticmethod
     def create_booking_from_cart(cart, booking_data, user=None):
         """
-        Creates a booking from cart items.
+        สร้าง Booking ใหม่จากข้อมูลในตะกร้าสินค้า
         
         Args:
-            cart: Cart instance with items
-            booking_data: dict with customer info and dates
-                - customer_name
-                - customer_phone
-                - customer_email
-                - start_time (datetime)
-                - end_time (datetime)
-                - status (default: 'draft')
-            user: Optional authenticated User instance
+            cart: Object ของ Cart ที่เก็บรายการสินค้าที่เลือก
+            booking_data: Dictionary ข้อมูลผู้จอง (ชื่อ, เบอร์, อีเมล, วันที่)
+            user: (Optional) User instance ถ้าจองในขณะล็อกอิน
             
         Returns:
-            Booking instance
+            Booking: อ็อบเจกต์ Booking ที่สร้างสำเร็จ
             
         Raises:
-            ValueError: If cart is empty or booking_data is invalid
+            ValueError: ถ้าตะกร้าว่างหรือข้อมูลไม่ครบ
         """
         if not cart or len(cart) == 0:
             raise ValueError("Cart is empty")
             
-        # Validate required fields
+        # ตรวจสอบข้อมูลที่จำเป็น (Validate required fields)
         required_fields = ['customer_name', 'customer_phone', 'customer_email', 
                           'start_time', 'end_time']
         for field in required_fields:
             if field not in booking_data:
                 raise ValueError(f"Missing required field: {field}")
         
-        # Set default status
+        # ตั้งค่าสถานะเริ่มต้น (Default Status)
         if 'status' not in booking_data:
             booking_data['status'] = 'draft'
             
-        # Associate user if provided
+        # ผูก User ถ้ามีการล็อกอิน
         if user and user.is_authenticated:
             booking_data['created_by'] = user
             
-        # Create booking (Atomic)
+        # สร้าง Booking หรือย้อนกลับทั้งหมดถ้ามีปัญหา (Atomic Transaction)
         try:
             with transaction.atomic():
-                # DOUBLE CHECK: Re-validate stock inside the lock/transaction
-                # This prevents "Race Conditions" where 2 users click at the same time.
+                # DOUBLE CHECK: ตรวจสอบสต็อกอีกครั้งใน Transaction เพื่อกัน Race Condition
                 from rentals.services.availability import AvailabilityService
                 is_valid, error_msg = AvailabilityService.validate_cart(cart, booking_data['start_time'], booking_data['end_time'])
                 
@@ -63,12 +56,13 @@ class BookingService:
                     
                 booking = Booking.objects.create(**booking_data)
                 
-                # Create booking items from cart
-                # Create booking items from cart (Products & Packages)
+                # สร้างรายการสินค้าใน Booking (จาก Cart)
+                # รองรับการจองทั้งแบบสินค้าเดี่ยวและแพ็คเกจ
                 from rentals.models import BookingPackage
 
                 for item in cart:
                     if item.get('type') == 'package':
+                        # บันทึกแพ็คเกจ
                         BookingPackage.objects.create(
                             booking=booking,
                             package=item['package'],
@@ -76,6 +70,7 @@ class BookingService:
                             price_at_booking=item['price']
                         )
                     else:
+                        # บันทึกสินค้าเดี่ยว
                         BookingItem.objects.create(
                             booking=booking,
                             product=item['product'],
@@ -83,15 +78,14 @@ class BookingService:
                             price_at_booking=item['price']
                         )
                 
-                # Invalidate Cache (Optional but good practice if we had a key strategy)
+                # ล้าง Cache (ถ้ามี)
                 # AvailabilityService.invalidate_availability_cache(...)
                 
         except Exception as e:
-            # Re-raise to let the View handle the error (and redirect/show message)
+            # ส่ง Error ต่อให้ View ไปจัดการ
             raise e
         
-        # Send notifications (Outside atomic block to prevent rolling back notifications on DB error, 
-        # though usually fine inside too. Keeping outside for speed.)
+        # ส่งการแจ้งเตือน (อยู่นอก Transaction เพื่อประสิทธิภาพ)
         BookingService._send_booking_notifications(booking)
         
         return booking
@@ -99,26 +93,26 @@ class BookingService:
     @staticmethod
     def _send_booking_notifications(booking):
         """
-        Sends LINE and in-app notifications for new bookings.
+        ส่งการแจ้งเตือนไปยัง LINE และ In-App Notification
         
         Args:
-            booking: Booking instance
+            booking: Booking instance ที่สร้างเสร็จแล้ว
         """
-        # LINE Notification
+        # LINE Notification (ส่งเข้ากลุ่ม Staff)
         message = (
-            f"\n📦 New Booking Request #{booking.id}\n"
-            f"Customer: {booking.customer_name}\n"
-            f"Items: {booking.items.count()} items\n"
-            f"Date: {booking.start_time.strftime('%d/%m')} - {booking.end_time.strftime('%d/%m')}"
+            f"\n📦 มีรายการจองใหม่ #{booking.id}\n"
+            f"ลูกค้า: {booking.customer_name}\n"
+            f"จำนวนรายการ: {booking.items.count()} รายการ\n"
+            f"วันที่: {booking.start_time.strftime('%d/%m')} - {booking.end_time.strftime('%d/%m')}"
         )
         send_line_notify(message)
         
-        # In-App Notification (To Staff)
+        # In-App Notification (แจ้งเตือน Staff ทุกคนในหน้า Admin)
         staff_users = User.objects.filter(is_staff=True)
         for staff in staff_users:
             Notification.objects.create(
                 recipient=staff,
-                message=f"📦 New Booking #{booking.id} by {booking.customer_name}",
+                message=f"📦 มีรายการจองใหม่ #{booking.id} โดย {booking.customer_name}",
                 link=f"/admin/rentals/booking/{booking.id}/change/",
                 notification_type='info'
             )

@@ -277,3 +277,16 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Line Notify Token (Get from https://notify-bot.line.me/my/)
 LINE_NOTIFY_TOKEN = ''  # ใส่ Token ที่นี่ (หรืออ่านจาก Env Var)
 
+
+# ==============================================================================
+# EMAIL SETTINGS (Development)
+# ==============================================================================
+# ใช้ Console Backend พิมพ์ลง Terminal แทนการส่งจริง (ฟรี Simple)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST = 'localhost'
+EMAIL_PORT = 1025
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+EMAIL_USE_TLS = False
+DEFAULT_FROM_EMAIL = 'MCOT Rental System <noreply@mcot.net>'
+

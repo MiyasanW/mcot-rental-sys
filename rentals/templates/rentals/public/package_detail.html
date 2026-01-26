@@ -43,7 +43,8 @@
                     <h2 class="display-5 fw-bold text-primary mb-4">{{ package.price|intcomma }} THB</h2>
                     <div class="mb-4">
                         <h5 class="fw-bold mb-3">รายละเอียดแพ็คเกจ</h5>
-                        <p class="text-muted leading-relaxed">{% if package.short_description %}{{ package.short_description }}{% else %}ไม่มีรายละเอียดเพิ่มเติม{% endif %}</p>
+                        <p class="text-muted leading-relaxed">{% if package.short_description %}{{
+                            package.short_description }}{% else %}ไม่มีรายละเอียดเพิ่มเติม{% endif %}</p>
                         {% if package.description %}
                         <div class="mt-3 text-muted">{{ package.description|linebreaks }}</div>
                         {% endif %}
@@ -76,12 +77,17 @@
                         <form action="{% url 'cart_add_package' package.id %}" method="post">
                             {% csrf_token %}
                             <div class="row g-3 mb-4">
-                                <div class="col-6">
+                                <div class="col-4">
+                                    <label class="form-label small fw-bold text-muted">จำนวนชุด</label>
+                                    <input type="number" name="quantity" class="form-control" value="1" min="1"
+                                        required>
+                                </div>
+                                <div class="col-4">
                                     <label class="form-label small fw-bold text-muted">วันที่รับของ</label>
                                     <input type="date" name="start_date" class="form-control"
                                         value="{{ initial_start_date }}" required>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-4">
                                     <label class="form-label small fw-bold text-muted">วันที่คืนของ</label>
                                     <input type="date" name="end_date" class="form-control"
                                         value="{{ initial_end_date }}" required>
@@ -114,12 +120,18 @@
     document.getElementById('btn-check-availability').addEventListener('click', function () {
         var s = document.querySelector('input[name="start_date"]').value;
         var e = document.querySelector('input[name="end_date"]').value;
+        var q = document.querySelector('input[name="quantity"]').value; // Get Quantity
         var p = "{{ package.id }}";
         var b = this;
+
         if (!s || !e) { alert("กรุณาระบุวันรับและคืนอุปกรณ์ก่อนตรวจสอบ"); return; }
+        if (!q || q < 1) { alert("กรุณาระบุจำนวนที่ถูกต้อง"); return; }
+
         b.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>กำลังตรวจสอบ...'; b.disabled = true;
         document.querySelectorAll('.item-status-badge').forEach(function (x) { x.remove(); });
-        fetch('/rentals/api/check/package/' + p + '/?start_date=' + s + '&end_date=' + e)
+
+        // Pass quantity to API
+        fetch('/rentals/api/check/package/' + p + '/?start_date=' + s + '&end_date=' + e + '&quantity=' + q)
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 b.innerHTML = '<i class="fas fa-search me-2"></i>เช็คสถานะว่าง'; b.disabled = false;
@@ -130,13 +142,21 @@
                         var badge = document.createElement('span');
                         badge.className = 'badge item-status-badge ms-2 ' + (i.is_available ? 'bg-success' : 'bg-danger');
                         badge.innerHTML = i.is_available ? '<i class="fas fa-check"></i> ว่าง' : '<i class="fas fa-times"></i> ไม่ว่าง';
-                        var q = row.querySelector('.badge.bg-primary');
-                        row.insertBefore(badge, q);
+                        var existing = row.querySelector('.badge.bg-primary');
+                        row.insertBefore(badge, existing);
                     }
                 });
                 var c = document.getElementById('btn-add-to-cart');
-                if (d.available) { c.disabled = false; c.classList.remove('btn-secondary'); c.classList.add('btn-primary'); }
-                else { c.disabled = true; c.classList.remove('btn-primary'); c.classList.add('btn-secondary'); alert("มีบางรายการไม่ว่างในช่วงเวลาที่คุณเลือก กรุณาตรวจสอบรายละเอียด"); }
+                if (d.available) {
+                    c.disabled = false;
+                    c.classList.remove('btn-secondary');
+                    c.classList.add('btn-primary');
+                } else {
+                    c.disabled = true;
+                    c.classList.remove('btn-primary');
+                    c.classList.add('btn-secondary');
+                    alert("มีบางรายการไม่พอสำหรับจำนวนที่คุณเลือก กรุณาลดจำนวนหรือเปลี่ยนช่วงเวลา");
+                }
             }).catch(function (err) { console.error(err); b.innerHTML = '<i class="fas fa-search me-2"></i>เช็คสถานะว่าง'; b.disabled = false; alert("เกิดข้อผิดพลาดในการตรวจสอบ"); });
     });
 </script>

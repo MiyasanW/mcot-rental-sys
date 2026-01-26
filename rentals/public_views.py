@@ -662,6 +662,7 @@ def cart_add_package(request, package_id):
     """
     cart = Cart(request)
     package = get_object_or_404(Package, id=package_id)
+    quantity = int(request.POST.get('quantity', 1)) # Get quantity from form
     
     # 1. Get Dates from Form
     start_date = request.POST.get('start_date')
@@ -680,8 +681,8 @@ def cart_add_package(request, package_id):
         if not confirm_reset:
             # Render Confirmation Page (Generic Context)
             context = {
-                'product': package, # Used for name display in template (works because both have .name)
-                'quantity': 1,
+                'product': package, 
+                'quantity': quantity, # Pass quantity
                 'old_start_date': current_start,
                 'old_end_date': current_end,
                 'new_start_date': start_date,
@@ -733,15 +734,9 @@ def cart_add_package(request, package_id):
     try:
         s_date = datetime.strptime(start_date, "%Y-%m-%d")
         e_date = datetime.strptime(end_date, "%Y-%m-%d")
-        # End date logic: In availability service we usually treat end_date as exclusive or handle time. 
-        # But here inputs are dates. Service handles midnight conversion if needed, or we do it here.
-        # Let's align with service expectation. Service usually expects datetime.
-        # But check_package_availability implementation expects datetime.
-        # Let's clean it up to be safe: EOD for end_date might be safer if logic requires it.
-        # However, cart_add uses direct strptime. Let's stick to that for consistency, 
-        # assuming service handles it or valid range is start 00:00 to end 00:00 (days).
         
-        is_valid, msg = AvailabilityService.check_package_availability(package, s_date, e_date, 1)
+        # Check against requested quantity
+        is_valid, msg = AvailabilityService.check_package_availability(package, s_date, e_date, quantity)
         if not is_valid:
             messages.error(request, msg)
             return redirect('package_detail', package_id=package.id)
@@ -751,8 +746,8 @@ def cart_add_package(request, package_id):
         return redirect('package_detail', package_id=package.id)
 
     # 5. Add to Cart
-    cart.add(package=package, quantity=1)
-    messages.success(request, f"เพิ่มแพ็คเกจ '{package.name}' ลงในตะกร้าแล้ว")
+    cart.add(package=package, quantity=quantity)
+    messages.success(request, f"เพิ่มแพ็คเกจ '{package.name}' จำนวน {quantity} ชุด ลงในตะกร้าแล้ว")
     return redirect('cart_detail')
 
 def cart_remove_package(request, package_id):
@@ -784,6 +779,7 @@ def check_package_availability_api(request, package_id):
     package = get_object_or_404(Package, id=package_id)
     start_date = request.GET.get('start_date')
     end_date = request.GET.get('end_date')
+    quantity = int(request.GET.get('quantity', 1)) # Support Quantity
     
     if not start_date or not end_date:
         return JsonResponse({'error': 'Missing dates'}, status=400)
@@ -792,14 +788,7 @@ def check_package_availability_api(request, package_id):
         s_date = datetime.strptime(start_date, "%Y-%m-%d")
         e_date = datetime.strptime(end_date, "%Y-%m-%d")
         
-        # Ensure consistent end-of-day logic if needed, but usually we stick to date objects for service
-        # or AvailabilityService handles strictly < end_time
-        # For simplicity and consistency with cart_add, let's use the dates as is (00:00)
-        # But wait, cart_add_package used .replace(hour=23...) in one version and simple dates in another.
-        # Let's standardize on standard Booking logic: Start 00:00 to End 00:00 usually means [Start, End) 
-        # But for rentals "Return Date" usually means they have it ON that day too.
-        # So End Date should be inclusive for the user, meaning End Time is End Date + 23:59:59 or Next Day 00:00
-        # Let's use End Date 23:59:59 for safety in the check.
+        # End Date should be inclusive logic (End of Day)
         e_date = e_date.replace(hour=23, minute=59, second=59)
 
         from rentals.services.availability import AvailabilityService
@@ -808,7 +797,9 @@ def check_package_availability_api(request, package_id):
         all_available = True
         
         for item in package.items.all():
-            is_valid, msg = AvailabilityService.check_availability(item.product, s_date, e_date, item.quantity)
+            # Calculate total required for this item based on package qty
+            required_qty = item.quantity * quantity
+            is_valid, msg = AvailabilityService.check_availability(item.product, s_date, e_date, required_qty)
             items_status.append({
                 'product_id': item.product.id,
                 'name': item.product.name,

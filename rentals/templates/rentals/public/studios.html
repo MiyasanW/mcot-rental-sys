@@ -2,85 +2,110 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}สตูดิโอ | MCOT Rental{% endblock %}
+{% block title %}สตูดิโอ | MCOT Enterprise Rental{% endblock %}
 
 {% block content %}
+<!-- Page Header -->
+<div class="position-relative overflow-hidden py-5 text-center"
+    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
+    <!-- Abstract Pattern -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25"
+        style="background-image: url('{% static 'rentals/images/pattern.png' %}'); background-size: cover; mix-blend-mode: overlay;">
+    </div>
+
+    <!-- Pattern Overlay (CSS Fallback) -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
+        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
+    </div>
+
+    <div class="container position-relative z-2">
+        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
+            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
+            STUDIO RENTAL
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-3">บริการเช่าสตูดิโอ</h1>
+        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
+            สตูดิโอมาตรฐานสากล พร้อมสิ่งอำนวยความสะดวกครบครัน ตอบโจทย์ทุกงานโปรดักชั่นมืออาชีพ
+        </p>
+    </div>
+</div>
+
 <div class="bg-light min-vh-100 py-5">
     <div class="container">
-        <!-- Header -->
-        <div class="mb-5 text-center">
-            <h6 class="text-primary fw-bold text-uppercase letter-spacing-2 mb-2">Professional Studios</h6>
-            <h1 class="fw-bold display-5 mb-3">บริการเช่า<span class="text-primary">สตูดิโอ</span></h1>
-            <p class="text-muted lead mx-auto" style="max-width: 600px;">
-                พื้นที่สร้างสรรค์งานคุณภาพ รองรับทุกสเกลการผลิต พร้อมสิ่งอำนวยความสะดวกครบครัน
-            </p>
-        </div>
-
-        <div class="row g-5">
+        <div class="row g-4 justify-content-center">
             {% for studio in studios %}
-            <div class="col-12">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition-all">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-sm overflow-hidden hover-lift"
+                    style="border-radius: 12px; transition: transform 0.2s;">
                     <div class="row g-0">
-                        <!-- Image Column -->
-                        <div class="col-lg-7 position-relative">
+                        <!-- Studio Image -->
+                        <div class="col-lg-6 position-relative">
                             {% if studio.image %}
-                            <img src="{{ studio.image.url }}" class="h-100 w-100 object-fit-cover"
-                                style="min-height: 400px;" alt="{{ studio.name }}">
+                            <img src="{{ studio.image.url }}" class="w-100 h-100 object-fit-cover"
+                                style="min-height: 350px;" alt="{{ studio.name }}">
                             {% else %}
-                            <div class="bg-secondary h-100 w-100 d-flex align-items-center justify-content-center text-white"
-                                style="min-height: 400px;">
-                                <div class="text-center">
-                                    <i class="fas fa-warehouse fa-3x mb-3 text-white-50"></i>
-                                    <p class="text-white-50">No Image Available</p>
-                                </div>
+                            <div class="bg-dark text-white w-100 h-100 d-flex align-items-center justify-content-center flex-column"
+                                style="min-height: 350px;">
+                                <i class="fas fa-warehouse fa-3x mb-3 opacity-50"></i>
+                                <span class="text-white-50">Image Coming Soon</span>
                             </div>
                             {% endif %}
-                            <span
-                                class="position-absolute top-0 start-0 bg-white text-success px-3 py-2 m-3 rounded-pill fw-bold shadow-sm d-flex align-items-center">
-                                <i class="fas fa-check-circle me-2"></i> Available
-                            </span>
+
+                            <div class="position-absolute top-0 start-0 m-3">
+                                <span class="badge bg-white text-dark shadow-sm">
+                                    <i class="fas fa-check-circle text-success me-1"></i>พร้อมจอง
+                                </span>
+                            </div>
                         </div>
 
-                        <!-- Content Column -->
-                        <div class="col-lg-5">
-                            <div class="card-body p-5 d-flex flex-column h-100 bg-white">
-                                <h3 class="fw-bold text-dark mb-3">{{ studio.name }}</h3>
-                                <div class="mb-4">
-                                    <span class="text-primary fs-3 fw-bold">฿{{ studio.daily_rate|floatformat:0|intcomma }}</span>
-                                    <span class="text-muted">/วัน</span>
+                        <!-- Content -->
+                        <div class="col-lg-6">
+                            <div class="card-body p-4 p-md-5 d-flex flex-column h-100">
+                                <div class="mb-2">
+                                    <small class="text-muted text-uppercase fw-bold ls-1">Professional Studio</small>
                                 </div>
-
-                                <p class="text-secondary mb-4 flex-grow-1" style="line-height: 1.8;">
+                                <h3 class="fw-bold mb-3">{{ studio.name }}</h3>
+                                <p class="text-secondary mb-4">
                                     {% if studio.description and studio.description != "None" %}
                                     {{ studio.description|truncatewords:40 }}
                                     {% else %}
-                                    สตูดิโอมาตรฐานสูง พร้อมระบบไฟและเครื่องปรับอากาศ พื้นที่กว้างขวาง
-                                    เหมาะสำหรับงานถ่ายทำรายการ ถ่ายภาพนิ่ง หรือ Live Streaming
+                                    สตูดิโอพร้อมใช้งาน พร้อมระบบไฟฟ้า ห้องแต่งตัว และที่จอดรถสะดวกสบาย
                                     {% endif %}
                                 </p>
 
-                                <div class="mt-auto">
-                                    <h6 class="fw-bold mb-3 text-dark small text-uppercase">สิ่งอำนวยความสะดวก</h6>
-                                    <div class="row g-2 mb-4">
-                                        <div class="col-6"><i class="fas fa-check text-success me-2"></i> ห้องแต่งตัว
-                                        </div>
-                                        <div class="col-6"><i class="fas fa-check text-success me-2"></i> ที่จอดรถ VIP
-                                        </div>
-                                        <div class="col-6"><i class="fas fa-check text-success me-2"></i> WiFi
-                                            ความเร็วสูง</div>
-                                        <div class="col-6"><i class="fas fa-check text-success me-2"></i> ไฟฟ้า 3 เฟส
-                                        </div>
+                                <!-- Facilities Highlights -->
+                                <div class="row g-2 mb-4">
+                                    <div class="col-6 col-md-6 d-flex align-items-center">
+                                        <i class="fas fa-bolt text-warning me-2" style="width: 20px;"></i>
+                                        <small class="text-muted">ไฟ 3 เฟส</small>
                                     </div>
+                                    <div class="col-6 col-md-6 d-flex align-items-center">
+                                        <i class="fas fa-user-tie text-info me-2" style="width: 20px;"></i>
+                                        <small class="text-muted">ห้องรับรอง</small>
+                                    </div>
+                                    <div class="col-6 col-md-6 d-flex align-items-center">
+                                        <i class="fas fa-parking text-secondary me-2" style="width: 20px;"></i>
+                                        <small class="text-muted">ที่จอดรถ VIP</small>
+                                    </div>
+                                    <div class="col-6 col-md-6 d-flex align-items-center">
+                                        <i class="fas fa-wifi text-success me-2" style="width: 20px;"></i>
+                                        <small class="text-muted">High-Speed WiFi</small>
+                                    </div>
+                                </div>
 
-                                    <div class="d-grid gap-2">
+                                <div
+                                    class="mt-auto d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 border-top pt-4">
+                                    <div>
+                                        <small class="d-block text-muted text-uppercase mb-1"
+                                            style="font-size: 0.7rem;">ราคาเช่า/วัน</small>
+                                        <h3 class="fw-bold m-0" style="color: var(--mcot-orange);">&#3647;{{
+                                            studio.daily_rate|floatformat:0|intcomma }}</h3>
+                                    </div>
+                                    <div class="d-flex gap-2">
                                         <a href="{% url 'studio_detail' studio.id %}"
-                                            class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold hover-scale">
-                                            จองสตูดิโอ <i class="fas fa-arrow-right ms-2"></i>
-                                        </a>
+                                            class="btn btn-outline-dark rounded-pill px-4">รายละเอียด</a>
                                         <a href="{% url 'studio_detail' studio.id %}"
-                                            class="btn btn-outline-secondary btn-lg rounded-pill fw-bold">
-                                            ดูรายละเอียด
-                                        </a>
+                                            class="btn btn-dark rounded-pill px-4 fw-bold">จองห้องนี้</a>
                                     </div>
                                 </div>
                             </div>
@@ -89,11 +114,9 @@
                 </div>
             </div>
             {% empty %}
-            <div class="text-center py-5">
-                <div class="mb-3 text-muted opacity-25">
-                    <i class="fas fa-warehouse fa-5x"></i>
-                </div>
-                <h3 class="text-muted">ไม่พบข้อมูลสตูดิโอ</h3>
+            <div class="col-12 py-5 text-center text-muted">
+                <i class="fas fa-warehouse fa-3x mb-3 opacity-25"></i>
+                <h5>ไม่พบข้อมูลสตูดิโอ</h5>
             </div>
             {% endfor %}
         </div>
@@ -101,28 +124,17 @@
 </div>
 
 <style>
-    .hover-shadow:hover {
-        box-shadow: 0 1rem 3rem rgba(0, 0, 0, .1) !important;
-    }
-
-    .transition-all {
-        transition: all 0.3s ease;
-    }
-
-    .hover-scale {
-        transition: transform 0.2s;
-    }
-
-    .hover-scale:hover {
-        transform: translateY(-2px);
+    .ls-1 {
+        letter-spacing: 1px;
     }
 
     .object-fit-cover {
         object-fit: cover;
     }
 
-    .letter-spacing-2 {
-        letter-spacing: 2px;
+    .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1) !important;
     }
 </style>
 {% endblock %}

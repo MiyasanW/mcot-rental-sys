@@ -99,6 +99,47 @@ class Product(models.Model):
             'other': 'fas fa-box'
         }
         return icons.get(self.category, 'fas fa-box')
+
+    @property
+    def remaining_quantity(self):
+        """
+        คำนวณจำนวนคงเหลือที่ว่างจริง ณ ปัจจุบัน (Available Now)
+        สูตร: จำนวนทั้งหมด - จำนวนที่ถูกจองในช่วงเวลานี้ (Approved/Active)
+        
+        WARNING: Property นี้ใช้สำหรับดูสถานะ "ปัจจุบัน" เท่านั้น
+        ห้ามใช้สำหรับการจองล่วงหน้า (Future Booking)
+        โปรดใช้ services.availability.AvailabilityService แทน
+        """
+        from django.db.models import Sum
+        from django.utils import timezone
+        
+        now = timezone.now()
+        # Import Booking inside method to avoid circular import
+        from .models import BookingItem 
+        
+        # หา Booking ที่ Active อยู่ตอนนี้ (รวม Draft/Pending เพื่อตัด Stock หน้าเว็บ)
+        booked_qty = BookingItem.objects.filter(
+            product=self,
+            booking__status__in=['draft', 'quotation_sent', 'pending_deposit', 'approved', 'active'], 
+            booking__start_time__lte=now,
+            booking__end_time__gte=now
+        ).aggregate(Sum('quantity'))['quantity__sum'] or 0
+        
+        return max(0, self.quantity - booked_qty)
+
+class ProductionVehicle(Product):
+    """
+    Proxy Model สำหรับจัดการ 'ยานพาหนะ' ในหน้า Admin แยกต่างหาก
+    """
+    class Meta:
+        proxy = True
+        verbose_name = "ยานพาหนะ (Vehicle)"
+        verbose_name_plural = "จัดการยานพาหนะ (Vehicles)"
+        ordering = ['name']
+
+    def save(self, *args, **kwargs):
+        self.category = 'vehicle'
+        super().save(*args, **kwargs)
         
     @property
     def remaining_quantity(self):

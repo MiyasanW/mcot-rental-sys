@@ -32,7 +32,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='rentals/public/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='home'), name='logout'),
     path('register/', public_views.register_view, name='register'),
-    path('register/', public_views.register_view, name='register'),
+
     path('terms/', public_views.terms_of_use, name='terms_of_use'),
     path('profile/', public_views.profile_view, name='profile'), # User Profile & History
     path('profile/upload_slip/<int:booking_id>/', public_views.upload_slip, name='upload_slip'), # Upload Slip Action

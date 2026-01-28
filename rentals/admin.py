@@ -8,10 +8,13 @@ from django.utils.safestring import mark_safe
 from django.db.models import Q
 from django.db import models # Fix missing import
 
-from .models import Staff, Equipment, Studio, Booking, IssueReport, Product, BookingItem, Package, PackageItem, Notification
+from .models import Staff, Equipment, Studio, Booking, IssueReport, Product, ProductionVehicle, BookingItem, Package, PackageItem, Notification
 
 from .forms import BookingAdminForm, EquipmentAdminForm, StudioAdminForm, StaffAdminForm  # Forms ปรับแต่ง
 from .services.notification_service import NotificationService # Integrity Service
+
+
+
 
 
 
@@ -187,6 +190,21 @@ class ProductAdmin(ModelAdmin, SimpleHistoryAdmin):
             
             if created_count > 0:
                 self.message_user(request, f"✨ ระบบสร้างรายการอุปกรณ์ (Equipment Items) ให้อัตโนมัติและสุ่มเลข Serial จำนวณ {created_count} ชิ้น เรียบร้อยแล้วครับ", level='SUCCESS')
+
+
+
+@admin.register(ProductionVehicle)
+class ProductionVehicleAdmin(ProductAdmin):
+    """
+    Admin สำหรับยานพาหนะ (แยกจาก Product ปกติ)
+    """
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(category='vehicle')
+        
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "category":
+            kwargs['choices'] = [('vehicle', 'ยานพาหนะ (Vehicle)')]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
 
 class PackageItemInline(TabularInline):

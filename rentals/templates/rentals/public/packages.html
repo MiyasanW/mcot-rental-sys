@@ -1,118 +1,207 @@
 {% extends 'rentals/public/base.html' %}
+{% load static %}
+{% load humanize %}
 
-{% block title %}โปรโมชั่น & แพ็คเกจ | MCOT Rental{% endblock %}
+{% block title %}แพ็คเกจเช่าอุปกรณ์ | MCOT Rental{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <div class="text-center mb-5">
-        <h1 class="fw-bold mb-3">โปรโมชั่น <span class="text-brand">สุดคุ้ม</span></h1>
-        <p class="text-muted">แพ็คเกจราคาพิเศษสำหรับกองถ่ายทุกขนาด</p>
+<!-- Corporate Hero Section -->
+<!-- Page Header -->
+<div class="position-relative overflow-hidden py-5 text-center"
+    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
+
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
+        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
     </div>
 
-    <div class="row g-4 align-items-center">
-        {% for package in packages %}
-        {% if package.is_highlight %}
-        <!-- Highlight Card (Best Seller) -->
-        <div class="col-md-4">
-            <div class="card border-0 shadow-lg h-100 transform-scale-sm"
-                style="background: linear-gradient(135deg, #2c2a38 0%, #4a148c 100%);">
-                <div class="position-absolute top-0 start-50 translate-middle">
-                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm">ขายดี ⭐</span>
-                </div>
-                <div class="card-body p-5 text-center text-white d-flex flex-column h-100">
-                    <a href="{% url 'package_detail' package.id %}" class="text-decoration-none">
-                        <h5 class="fw-bold text-white-50 hover-text-white transition-all">{{ package.name }}</h5>
-                    </a>
-                    <h2 class="display-4 fw-bold text-white my-3">฿{{ package.price|floatformat:0 }}</h2>
-                    <p class="text-white-50 mb-4">{{ package.short_description|default:"" }}</p>
-                    <hr class="w-25 mx-auto border-light mb-4">
-                    <ul class="list-unstyled mb-4 text-start d-inline-block">
-                        {% for item in package.items.all %}
-                        <li class="mb-2">
-                            <i class="{{ item.product.get_icon_class }} text-warning me-2"></i>
-                            {{ item.product.name }} ({{ item.quantity }} ชิ้น)
-                        </li>
-                        {% endfor %}
-                    </ul>
-
-                    <div class="mt-auto d-grid gap-2">
-                        <a href="{% url 'package_detail' package.id %}"
-                            class="btn btn-outline-light rounded-pill btn-sm fw-bold">
-                            ดูรายละเอียด
-                        </a>
-                        <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid">
-                            {% csrf_token %}
-                            <button type="submit"
-                                class="btn btn-light text-brand fw-bold rounded-pill w-100 py-2 shadow">
-                                <i class="fas fa-cart-plus me-2"></i> จองแพ็คเกจนี้
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <!-- Standard Card -->
-        <div class="col-md-4">
-            <div class="card border-0 shadow h-100 hover-up bg-white rounded-4 overflow-hidden">
-                <div class="card-body p-4 text-center d-flex flex-column h-100">
-                    <a href="{% url 'package_detail' package.id %}" class="text-decoration-none">
-                        <h5 class="fw-bold text-dark hover-text-primary transition-all">{{ package.name }}</h5>
-                    </a>
-                    <h2 class="display-5 fw-bold text-brand my-3">฿{{ package.price|floatformat:0 }}</h2>
-                    <p class="text-muted mb-4 small">{{ package.short_description|default:"" }}</p>
-                    <hr class="w-25 mx-auto mb-4 border-muted opacity-25">
-
-                    <ul class="list-unstyled mb-4 text-start d-inline-block mx-auto">
-                        {% for item in package.items.all|slice:":3" %}
-                        <li class="mb-2 small text-muted">
-                            <i class="{{ item.product.get_icon_class }} text-success me-2"></i>
-                            {{ item.product.name }} ({{ item.quantity }})
-                        </li>
-                        {% endfor %}
-                        {% if package.items.count > 3 %}
-                        <li class="small text-muted fst-italic ps-4">+ อีก {{ package.items.count|add:"-3" }} รายการ
-                        </li>
-                        {% endif %}
-                    </ul>
-
-                    <div class="mt-auto d-grid gap-2">
-                        <a href="{% url 'package_detail' package.id %}"
-                            class="btn btn-outline-secondary rounded-pill btn-sm fw-bold">
-                            ดูรายละเอียด
-                        </a>
-                        <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-brand rounded-pill w-100 fw-bold">
-                                <i class="fas fa-cart-plus me-2"></i> จองแพ็คเกจนี้
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-        {% empty %}
-        <div class="col-12 text-center py-5">
-            <h3 class="text-muted">ยังไม่มีแพ็คเกจในขณะนี้</h3>
-        </div>
-        {% endfor %}
+    <div class="container position-relative z-2">
+        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
+            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
+            PACKAGES
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-3">แพ็คเกจสุดคุ้ม</h1>
+        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
+            รวมชุดอุปกรณ์ถ่ายทำมาตรฐาน MCOT ในราคาที่คุ้มค่ากว่า พร้อมใช้งานทันที
+        </p>
     </div>
 </div>
-{% endblock %}
 
-{% block extra_css %}
+<div class="bg-light min-vh-100 py-5" id="packages-grid">
+    <div class="container">
+        <!-- Section Header -->
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark">เลือกแพ็คเกจที่ใช่สำหรับคุณ</h2>
+            <p class="text-secondary text-muted">อุปกรณ์ครบเซ็ต พร้อมใช้งานทันที</p>
+            <div class="mx-auto mt-3" style="width: 60px; height: 4px; background-color: #F26F21; border-radius: 2px;">
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% for package in packages %}
+            {% if package.is_highlight %}
+            <!-- Highlight / Professional Package (Center) -->
+            <div class="col-lg-4 col-md-6 order-lg-2">
+                <div class="card h-100 border-0 shadow-lg position-relative overflow-hidden"
+                    style="border-radius: 16px; background-color: #fff; transition: transform 0.3s ease;">
+
+                    <!-- Premium Header -->
+                    <div class="p-4 text-center text-white position-relative"
+                        style="background: linear-gradient(135deg, #2C2A38 0%, #1a1921 100%);">
+                        <!-- Shine Effect -->
+                        <div class="position-absolute top-0 start-0 w-100 h-100"
+                            style="background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.05) 50%, transparent 60%);">
+                        </div>
+
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-3">
+                            <i class="fas fa-star me-1"></i> RECOMMENDED
+                        </span>
+                        <h4 class="fw-bold mb-1">{{ package.name }}</h4>
+                        <p class="text-white-50 small mb-0">{{ package.short_description }}</p>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="text-center py-4 bg-light border-bottom border-light-subtle">
+                        <h2 class="display-5 fw-bold text-primary mb-0" style="color: #F26F21 !important;">&#3647;{{
+                            package.price|floatformat:0|intcomma }}</h2>
+                        <small class="text-muted">/ วัน (Per Day)</small>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="card-body p-4">
+                        <p class="text-muted text-center small mb-4">
+                            รวมอุปกรณ์ {{ package.items.count }} รายการ
+                        </p>
+
+                        <ul class="list-unstyled mb-4 px-2">
+                            {% for item in package.items.all %}
+                            <li class="mb-3 d-flex align-items-center">
+                                <div class="icon-circle bg-success bg-opacity-10 text-success me-3 flex-shrink-0">
+                                    <i class="fas fa-check small"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="text-dark fw-bold d-block">{{ item.product.name }}</span>
+                                    <small class="text-muted">{{ item.quantity }} units</small>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Footer Action -->
+                    <div class="p-4 bg-light border-top border-light-subtle">
+                        <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid gap-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm"
+                                style="background-color: #F26F21; border-color: #F26F21;">
+                                จองแพ็คเกจนี้
+                            </button>
+                            <a href="{% url 'package_detail' package.id %}"
+                                class="btn btn-outline-secondary rounded-pill fw-bold btn-sm">
+                                ดูรายละเอียด
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Standard Package -->
+            <div class="col-lg-4 col-md-6 order-lg-1">
+                <div class="card h-100 border-0 shadow-sm hover-shadow transition-all" style="border-radius: 12px;">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h5 class="fw-bold text-dark mb-2">{{ package.name }}</h5>
+                        <p class="text-muted small mb-4">{{ package.short_description }}</p>
+
+                        <div class="mb-4">
+                            <h3 class="fw-bold text-dark mb-0">&#3647;{{ package.price|floatformat:0|intcomma }}</h3>
+                            <small class="text-secondary">ราคาต่อวัน</small>
+                        </div>
+
+                        <hr class="border-light-subtle my-2 mb-4">
+
+                        <h6 class="text-uppercase text-secondary small fw-bold mb-3">อุปกรณ์ในเซ็ต:</h6>
+                        <ul class="list-unstyled mb-4">
+                            {% for item in package.items.all|slice:":4" %}
+                            <li class="mb-2 text-secondary small d-flex align-items-center">
+                                <i class="fas fa-circle me-3 text-secondary opacity-25" style="font-size: 6px;"></i>
+                                {{ item.product.name }}
+                                <span class="ms-auto text-dark fw-bold">x{{ item.quantity }}</span>
+                            </li>
+                            {% endfor %}
+                            {% if package.items.count > 4 %}
+                            <li class="text-primary small ps-3 mt-2">
+                                + อีก {{ package.items.count|add:"-4" }} รายการ
+                            </li>
+                            {% endif %}
+                        </ul>
+
+                        <div class="mt-auto pt-3">
+                            <form action="{% url 'cart_add_package' package.id %}" method="post" class="d-grid mb-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-dark rounded-pill fw-bold">
+                                    เลือกแพ็คเกจ
+                                </button>
+                            </form>
+                            <a href="{% url 'package_detail' package.id %}"
+                                class="d-block text-center text-decoration-none text-muted small">
+                                ดูรายละเอียด
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% empty %}
+            <div class="col-12 py-5 text-center">
+                <div class="py-5">
+                    <i class="fas fa-box-open fa-4x text-muted mb-3 opacity-25"></i>
+                    <h4 class="fw-bold text-muted">ไม่พบแพ็คเกจ</h4>
+                    <p class="text-secondary">กำลังอยู่ระหว่างการจัดทำชุดโปรโมชั่นใหม่</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
 <style>
-    .transform-scale-sm {
-        transform: scale(1.05);
-        z-index: 10;
+    /* Custom Utilities */
+    .icon-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    @media (max-width: 768px) {
-        .transform-scale-sm {
-            transform: scale(1);
-            z-index: 1;
-        }
+    .letter-spacing-1 {
+        letter-spacing: 1px;
+    }
+
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    /* Override Primary Button for Corporate Orange */
+    .btn-primary {
+        background-color: #F26F21;
+        border-color: #F26F21;
+    }
+
+    .btn-primary:hover {
+        background-color: #d95e16;
+        border-color: #d95e16;
+    }
+
+    .text-primary {
+        color: #F26F21 !important;
     }
 </style>
 {% endblock %}

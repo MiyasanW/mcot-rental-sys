@@ -2,107 +2,116 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}ยานพาหนะกองถ่าย | MCOT Rental{% endblock %}
+{% block title %}ยานพาหนะกองถ่าย | MCOT Enterprise Rental{% endblock %}
 
 {% block content %}
+<!-- Page Header -->
+<div class="position-relative overflow-hidden py-5 text-center"
+    style="background-color: var(--mcot-navy); margin-top: -1px;">
+    <!-- Abstract Pattern -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
+        style="background-image: radial-gradient(#FDC02F 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="container position-relative z-2">
+        <span class="badge rounded-pill mb-2" style="background-color: rgba(255,255,255,0.1); color: #FDC02F;">OB &
+            GENERATORS</span>
+        <h1 class="display-5 fw-bold text-white mb-2">ยานพาหนะกองถ่าย</h1>
+        <p class="text-white-50 mx-auto" style="max-width: 600px;">
+            รถถ่ายทอดสด (OB) และรถปั่นไฟ พร้อมทีมงานวิศวกรดูแลตลอด 24 ชม.
+        </p>
+    </div>
+</div>
+
 <div class="bg-light min-vh-100 py-5">
     <div class="container">
-        <!-- Header -->
-        <div class="mb-5 text-center">
-            <h6 class="text-primary fw-bold text-uppercase letter-spacing-2 mb-2">Production Vehicles</h6>
-            <h1 class="fw-bold display-5 mb-3">บริการเช่า<span class="text-primary">รถกองถ่าย</span></h1>
-            <p class="text-muted lead mx-auto" style="max-width: 600px;">
-                รถ OB ถ่ายทอดสด, รถปั่นไฟ, รถ Uplink และยานพาหนะสำหรับงานโปรดักชั่นคุณภาพสูง
-            </p>
-        </div>
-
-        <!-- Date Filter (Optional) -->
-        <div class="row justify-content-center mb-5">
-            <div class="col-lg-8">
-                <form class="card border-0 shadow-sm p-4 rounded-4" method="get">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-5">
-                            <label class="form-label small fw-bold text-muted">วันที่เริ่มใช้งาน</label>
-                            <input type="date" name="start_date" class="form-control"
-                                value="{{ search_start_date|default:today_date }}">
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label small fw-bold text-muted">วันที่สิ้นสุด</label>
-                            <input type="date" name="end_date" class="form-control"
-                                value="{{ search_end_date|default:today_date }}">
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100 fw-bold"><i
-                                    class="fas fa-search me-1"></i> เช็คคิว</button>
-                        </div>
-                    </div>
-                </form>
+        <!-- Filter/Tip Section -->
+        <div class="row mb-5 justify-content-center">
+            <div class="col-lg-8 text-center">
+                <div class="bg-white p-4 rounded-4 shadow-sm border-start border-4 border-warning">
+                    <h5 class="fw-bold mb-3">บริการงานนอกสถานที่ (Outside Broadcasting)</h5>
+                    <p class="text-muted mb-0 small">
+                        MCOT ให้บริการรถ OB ระดับ Full HD / 4K พร้อมระบบสื่อสารผ่านดาวเทียม
+                        และรถปั่นไฟขนาดใหญ่ (Soundproof) สำหรับกองถ่ายภาพยนตร์และงาน Event
+                    </p>
+                </div>
             </div>
         </div>
 
-        <div class="row g-5">
-            {% for vehicle in vehicles %}
-            <div class="col-12">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition-all">
+        <div class="row g-4 justify-content-center">
+            {% for product in vehicles %}
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-sm overflow-hidden hover-lift" style="border-radius: 12px;">
                     <div class="row g-0">
-                        <!-- Image Column -->
-                        <div class="col-lg-7 position-relative">
-                            {% if vehicle.image %}
-                            <img src="{{ vehicle.image.url }}" class="h-100 w-100 object-fit-cover"
-                                style="min-height: 400px;" alt="{{ vehicle.name }}">
+                        <!-- Image -->
+                        <div class="col-lg-5 position-relative">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" class="w-100 h-100 object-fit-cover"
+                                style="min-height: 300px;" alt="{{ product.name }}">
                             {% else %}
-                            <div class="bg-secondary h-100 w-100 d-flex align-items-center justify-content-center text-white"
-                                style="min-height: 400px;">
-                                <div class="text-center">
-                                    <i class="fas fa-truck-moving fa-3x mb-3 text-white-50"></i>
-                                    <p class="text-white-50">No Image Available</p>
-                                </div>
+                            <div class="bg-secondary text-white w-100 h-100 d-flex align-items-center justify-content-center flex-column"
+                                style="min-height: 300px;">
+                                <i class="fas fa-truck fa-3x mb-3 opacity-50"></i>
+                                <span class="text-white-50">Image Coming Soon</span>
                             </div>
                             {% endif %}
 
-                            <!-- Status Badge -->
-                            {% if vehicle.calculated_remaining is not None %}
-                            {% if vehicle.calculated_remaining > 0 %}
-                            <span
-                                class="position-absolute top-0 start-0 bg-success text-white px-3 py-2 m-3 rounded-pill fw-bold shadow-sm d-flex align-items-center">
-                                <i class="fas fa-check-circle me-2"></i> ว่าง {{ vehicle.calculated_remaining }} คัน
-                            </span>
-                            {% else %}
-                            <span
-                                class="position-absolute top-0 start-0 bg-danger text-white px-3 py-2 m-3 rounded-pill fw-bold shadow-sm d-flex align-items-center">
-                                <i class="fas fa-times-circle me-2"></i> ไม่ว่าง
-                            </span>
-                            {% endif %}
-                            {% endif %}
+                            <div class="position-absolute top-0 start-0 m-3">
+                                <span class="badge bg-warning text-dark shadow-sm fw-bold">
+                                    <i class="fas fa-star me-1"></i>MCOT STANDARD
+                                </span>
+                            </div>
                         </div>
 
-                        <!-- Content Column -->
-                        <div class="col-lg-5">
-                            <div class="card-body p-5 d-flex flex-column h-100 bg-white">
-                                <h3 class="fw-bold text-dark mb-3">{{ vehicle.name }}</h3>
-                                <div class="mb-4">
-                                    <span class="text-primary fs-3 fw-bold">฿{{ vehicle.price|floatformat:0|intcomma
-                                        }}</span>
-                                    <span class="text-muted">/คิว (วัน)</span>
+                        <!-- Content -->
+                        <div class="col-lg-7">
+                            <div class="card-body p-4 p-md-5 d-flex flex-column h-100">
+                                <div class="mb-2">
+                                    <small class="text-muted text-uppercase fw-bold ls-1">{{
+                                        product.category|default:"VEHICLE" }}</small>
                                 </div>
-
-                                <p class="text-secondary mb-4 flex-grow-1" style="line-height: 1.8;">
-                                    {% if vehicle.description and vehicle.description != "None" %}
-                                    {{ vehicle.description|truncatewords:40|linebreaks }}
+                                <h3 class="fw-bold mb-3">{{ product.name }}</h3>
+                                <p class="text-secondary mb-4">
+                                    {% if product.description and product.description != "None" %}
+                                    {{ product.description|truncatewords:50 }}
                                     {% else %}
-                                    ยานพาหนะมาตรฐาน MCOT พร้อมทีมงานมืออาชีพ รองรับงานถ่ายทอดสดและงานกองถ่ายทุกรูปแบบ
+                                    พร้อมทีมงานคนขับและช่างเทคนิคดูแลตลอดการใช้งาน
+                                    มั่นใจได้ในความปลอดภัยและประสิทธิภาพสูงสุด
                                     {% endif %}
                                 </p>
 
-                                <div class="mt-auto">
-                                    <div class="d-grid gap-2">
-                                        <a href="{% url 'product_detail' vehicle.id %}"
-                                            class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold hover-scale">
-                                            จองรถนี้ <i class="fas fa-arrow-right ms-2"></i>
-                                        </a>
-                                        <a href="{% url 'product_detail' vehicle.id %}"
-                                            class="btn btn-outline-secondary btn-lg rounded-pill fw-bold">
-                                            ดูรายละเอียด
+                                <div class="row g-3 mb-4">
+                                    <div class="col-6 col-md-4">
+                                        <div class="d-flex align-items-center bg-light p-2 rounded">
+                                            <i class="fas fa-gas-pump text-secondary me-2"></i>
+                                            <small class="fw-bold">รวมน้ำมัน</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-4">
+                                        <div class="d-flex align-items-center bg-light p-2 rounded">
+                                            <i class="fas fa-user-hard-hat text-success me-2"></i>
+                                            <small class="fw-bold">พร้อมคนขับ</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-4">
+                                        <div class="d-flex align-items-center bg-light p-2 rounded">
+                                            <i class="fas fa-clock text-primary me-2"></i>
+                                            <small class="fw-bold">Standby 12h</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="mt-auto d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 border-top pt-4">
+                                    <div>
+                                        <small class="d-block text-muted text-uppercase mb-1"
+                                            style="font-size: 0.7rem;">ราคาเช่า/วัน</small>
+                                        <h3 class="fw-bold m-0 text-dark">&#3647;{{ product.price|floatformat:0|intcomma
+                                            }}</h3>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'product_detail' product.id %}"
+                                            class="btn btn-dark rounded-pill px-4 fw-bold">
+                                            จองคิรถ <i class="fas fa-arrow-right ms-2"></i>
                                         </a>
                                     </div>
                                 </div>
@@ -112,11 +121,10 @@
                 </div>
             </div>
             {% empty %}
-            <div class="text-center py-5">
-                <div class="mb-3 text-muted opacity-25">
-                    <i class="fas fa-truck-moving fa-5x"></i>
-                </div>
-                <h3 class="text-muted">ไม่พบข้อมูลยานพาหนะ</h3>
+            <div class="col-12 py-5 text-center text-muted">
+                <i class="fas fa-truck-monster fa-3x mb-3 opacity-25"></i>
+                <h5>ไม่พบข้อมูลยานพาหนะ</h5>
+                <p class="small">กำลังอัปเดตข้อมูลรถ OB และรถปั่นไฟชุดใหม่</p>
             </div>
             {% endfor %}
         </div>
@@ -124,28 +132,21 @@
 </div>
 
 <style>
-    .hover-shadow:hover {
-        box-shadow: 0 1rem 3rem rgba(0, 0, 0, .1) !important;
-    }
-
-    .transition-all {
-        transition: all 0.3s ease;
-    }
-
-    .hover-scale {
-        transition: transform 0.2s;
-    }
-
-    .hover-scale:hover {
-        transform: translateY(-2px);
+    .ls-1 {
+        letter-spacing: 1px;
     }
 
     .object-fit-cover {
         object-fit: cover;
     }
 
-    .letter-spacing-2 {
-        letter-spacing: 2px;
+    .hover-lift {
+        transition: transform 0.2s;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1) !important;
     }
 </style>
 {% endblock %}

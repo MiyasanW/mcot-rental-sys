@@ -7,35 +7,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}MCOT Enterprise Rental{% endblock %}</title>
 
-    <!-- Google Fonts: ใช้ฟอนต์ Sarabun และ Prompt ให้ดูทันสมัยและเป็นทางการ -->
+    <!-- Google Fonts: 'Kanit' for Headings, 'Sarabun' for Body -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500&display=swap"
         rel="stylesheet">
 
-    <!-- Bootstrap 5 CSS Framework -->
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Custom CSS: สไตล์เพิ่มเติมสำหรับ Animation และ Design ที่ไม่มีใน Bootstrap -->
     <style>
         :root {
-            --mcot-blue: #0047BA;
-            /* สีน้ำเงิน MCOT */
-            --mcot-gold: #FFD700;
-            /* สีทองสำหรับตัดขอบ */
-            --mcot-brand: #0047BA;
-            /* Alias for brand color */
-            --brand-dark: #1a1a1a;
+            /* MCOT Official Brand Palette */
+            --mcot-purple: #3e206d;
+            /* Deep Corporate Purple */
+            --mcot-purple-light: #522e8e;
+            --mcot-orange: #F26522;
+            /* Official Orange */
+            --mcot-grey: #6c757d;
+            --gold-accent: #d4a24c;
+
+            /* Typography */
+            --font-heading: 'Kanit', sans-serif;
+            --font-body: 'Sarabun', sans-serif;
         }
 
         body {
-            font-family: 'Sarabun', sans-serif;
-            overflow-x: hidden;
+            font-family: var(--font-body);
             background-color: #f8f9fa;
+            color: #333;
+            overflow-x: hidden;
         }
 
         h1,
@@ -43,193 +48,241 @@
         h3,
         h4,
         h5,
-        h6 {
-            font-family: 'Prompt', sans-serif;
-            font-weight: 600;
+        h6,
+        .btn,
+        .nav-link,
+        .badge {
+            font-family: var(--font-heading);
         }
 
-        /* Navbar Styling: ทำให้โปร่งใสตอนอยู่บนสุด และทึบเมื่อเลื่อนลง */
+        /* --- Navbar (Luminous Glass) --- */
+        /* --- Navbar (Luminous Glass) --- */
         .navbar {
-            transition: all 0.3s ease-in-out;
-            padding: 1.2rem 0;
-            /* More spacious */
-            background-color: rgba(255, 255, 255, 0.90);
-            /* Slightly less transparent for readability */
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            box-shadow: 0 4px 40px rgba(0, 0, 0, 0.05);
-            /* Softer, wider shadow */
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.85);
+            /* Darker, cleaner glass */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             padding: 0.8rem 0;
-            /* Shrink on scroll if JS implemented, but sticking to base for now */
-        }
-
-        /* ... existing code ... */
-        .btn-brand {
-            background: linear-gradient(135deg, var(--mcot-blue) 0%, #003399 100%);
-            color: white;
-            border-radius: 50px;
-            padding: 12px 35px;
-            /* Larger click area */
-            font-weight: 600;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            /* Bouncy effect */
-            box-shadow: 0 10px 20px rgba(0, 71, 186, 0.2);
-            border: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .navbar-brand img {
-            height: 45px;
-            transition: transform 0.3s;
+            height: 50px;
+            /* Slightly larger for impact */
+            width: auto;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+            transition: transform 0.3s ease;
         }
 
         .navbar-brand:hover img {
-            transform: scale(1.05);
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 15px rgba(242, 101, 34, 0.6));
         }
 
         .nav-link {
+            color: #ffffff !important;
+            /* Pure White */
             font-weight: 500;
-            color: var(--brand-dark) !important;
+            font-size: 0.95rem;
+            /* Slightly smaller for better fit */
             margin: 0 10px;
+            /* Reduced margin */
+            transition: all 0.3s ease;
             position: relative;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+            /* Prevent line breaks */
         }
 
-        /* Hover Effect เส้นขีดล่าง */
-        .nav-active {
-            position: relative;
+        .nav-link:hover,
+        .nav-link.active {
+            color: #fff !important;
+            text-shadow: 0 0 10px #F26522, 0 0 20px #FFD700;
+            /* Neon Glow */
         }
 
-        .nav-link {
-            font-weight: 500;
-            color: var(--brand-dark) !important;
-            margin: 0 10px;
-            position: relative;
-        }
-
-        /* Use ::before for underline to avoid conflict with Bootstrap's ::after caret */
-        .nav-link::before {
+        /* Animated Indicator - Gradient */
+        .nav-link::after {
             content: '';
             position: absolute;
             width: 0;
-            height: 2px;
-            bottom: 0;
-            left: 0;
-            background-color: var(--mcot-blue);
-            transition: width 0.3s;
+            height: 3px;
+            bottom: -5px;
+            left: 50%;
+            background: linear-gradient(90deg, #F26522, #FFD700);
+            transition: width 0.3s ease, left 0.3s ease;
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px #F26522;
         }
 
-        .nav-link:hover::before,
-        .nav-link.active::before {
+        .nav-link:hover::after,
+        .nav-link.active::after {
             width: 100%;
         }
 
-        .btn-brand:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(0, 71, 186, 0.3);
+        /* Navbar Toggler */
+        .navbar-toggler {
+            border: 2px solid rgba(255, 255, 255, 0.2);
             color: white;
-            filter: brightness(1.1);
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .navbar-toggler:hover {
+            border-color: var(--mcot-orange);
+            background: rgba(242, 101, 34, 0.1);
+            box-shadow: 0 0 10px rgba(242, 101, 34, 0.3);
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='white' stroke-width='3' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* Mobile Menu Background */
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                background: rgba(62, 32, 109, 0.95);
+                /* Deep Vibrant Purple */
+                backdrop-filter: blur(25px);
+                border-radius: 16px;
+                padding: 1.5rem;
+                margin-top: 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        /* --- Buttons --- */
+        .btn-brand {
+            background: linear-gradient(90deg, var(--mcot-orange), #ff8a50);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(242, 101, 34, 0.25);
         }
 
         .btn-brand:hover {
-            background-color: #003399;
+            background: linear-gradient(90deg, #d9531e, #fa7d43);
+            color: white;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 71, 186, 0.4);
-            color: white;
+            box-shadow: 0 6px 15px rgba(242, 101, 34, 0.4);
         }
 
-        /* Footer Styling */
+        /* Glass Button Variant for Navbar */
+        .btn-outline-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-glass:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Overrides for text highlights */
+        .text-primary {
+            color: var(--mcot-orange) !important;
+        }
+
+        .text-purple {
+            color: var(--mcot-purple) !important;
+        }
+
+        .bg-light {
+            background-color: #f8f9fa !important;
+        }
+
+        /* --- Footer (Deep Purple/Navy) --- */
         footer {
-            background-color: #111;
-            color: #aaa;
-            padding: 80px 0 30px;
+            background-color: #241242;
+            /* Very Dark Purple */
+            color: rgba(255, 255, 255, 0.75);
+            padding: 4rem 0 2rem;
+            border-top: 5px solid var(--mcot-purple);
         }
 
         footer h5 {
             color: white;
-            margin-bottom: 25px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
         }
 
         footer a {
-            color: #aaa;
+            color: inherit;
             text-decoration: none;
-            transition: color 0.3s;
+            transition: color 0.2s;
         }
 
         footer a:hover {
-            color: var(--mcot-gold);
+            color: var(--mcot-orange);
         }
 
         .social-icon {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
-            margin-right: 10px;
-            transition: all 0.3s;
-            color: white;
+            margin-right: 8px;
+            transition: all 0.2s;
         }
 
         .social-icon:hover {
-            background: var(--mcot-blue);
-            transform: translateY(-3px);
-        }
-
-        /* Dropdown Hover Effect */
-        .hover-brand:hover {
-            background-color: #f0f7ff;
-            color: var(--mcot-blue);
-        }
-
-        /* Utility Classes */
-        .bg-brand {
-            background-color: var(--mcot-blue) !important;
-        }
-
-        .text-brand {
-            color: var(--mcot-blue) !important;
+            background: var(--mcot-orange);
+            color: white;
+            transform: translateY(-2px);
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-    <!-- ส่วนหัวของเว็บไซต์ (Navbar) -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg fixed-top">
-        <div class="container">
-            <!-- โลโก้เว็บไซต์ -->
-            <a class="navbar-brand" href="{% url 'home' %}">
-                <img src="{% static 'rentals/images/logo.png' %}" alt="MCOT Rental Logo"
-                    style="height: 50px; width: auto;">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <!-- Logo Image: Eye Only -->
+                <img src="{% static 'rentals/images/logo.png' %}" alt="MCOT"
+                    style="height: 42px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">
+
+                <!-- Brand Text: Premium State Enterprise Look -->
+                <div class="d-flex flex-column lh-1 ms-1">
+                    <div class="d-flex align-items-baseline">
+                        <span class="fw-bold text-white tracking-wide"
+                            style="font-size: 1.25rem; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">MCOT</span>
+                        <span class="fw-bold ms-1"
+                            style="font-size: 1.25rem; letter-spacing: 1px; background: linear-gradient(45deg, #F26522, #FFD700); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 4px rgba(242, 101, 34, 0.3));">RENTAL</span>
+                    </div>
+                </div>
             </a>
 
-            <!-- ปุ่มเมนูสำหรับมือถือ -->
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarContent">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- รายการเมนู -->
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-center">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
                             href="{% url 'home' %}">หน้าแรก</a>
                     </li>
-
                     <li class="nav-item">
                         <a class="nav-link {% if 'studios' in request.path %}active{% endif %}"
                             href="{% url 'studios' %}">สตูดิโอ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'vehicles' in request.path %}active{% endif %}"
-                            href="{% url 'vehicles' %}">ยานพาหนะ</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if 'catalog' in request.path %}active{% endif %}"
@@ -244,129 +297,72 @@
                             href="{% url 'portfolio' %}">ผลงาน</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if 'about' in request.path %}active{% endif %}"
-                            href="{% url 'about' %}">เกี่ยวกับเรา</a>
-                    </li>
-
-                    <!-- Dropdown เมนูช่วยเหลือ -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if 'faq' in request.path or 'contact' in request.path %}active{% endif %}"
-                            href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            ช่วยเหลือ
-                        </a>
-                        <ul class="dropdown-menu border-0 shadow-lg" aria-labelledby="navbarDropdown"
-                            style="border-radius: 12px; overflow: hidden;">
-                            <li>
-                                <a class="dropdown-item py-2 px-3 hover-brand" href="{% url 'faq' %}">
-                                    <i class="fas fa-question-circle me-2 text-warning"
-                                        style="width: 20px;"></i>คำถามที่พบบ่อย
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2 px-3 hover-brand" href="{% url 'contact' %}">
-                                    <i class="fas fa-envelope me-2 text-danger" style="width: 20px;"></i>ติดต่อเรา
-                                </a>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider my-1">
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2 px-3 text-muted small" href="#">
-                                    <i class="fas fa-file-alt me-2" style="width: 20px;"></i>เงื่อนไขการให้บริการ
-                                </a>
-                            </li>
-                        </ul>
+                        <a class="nav-link {% if 'contact' in request.path %}active{% endif %}"
+                            href="{% url 'contact' %}">ติดต่อเรา</a>
                     </li>
                 </ul>
-                <div class="d-flex ms-lg-3 align-items-center gap-2">
 
-                    <!-- Notification Bell -->
+                <div class="d-flex align-items-center gap-3">
                     {% if user.is_authenticated %}
-                    <div class="dropdown me-2">
-                        <a href="#" class="text-secondary position-relative px-2" id="notificationDropdown"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-bell fa-lg"></i>
-                            <span
-                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white"
-                                id="notif-badge" style="display: none; font-size: 0.6rem;">
-                                0
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <a href="#" class="text-white text-decoration-none dropdown-toggle d-flex align-items-center"
+                            data-bs-toggle="dropdown">
+                            <div class="avatar bg-white bg-opacity-10 border border-white border-opacity-25 rounded-circle d-flex align-items-center justify-content-center text-white me-2 fw-bold"
+                                style="width: 38px; height: 38px; font-size: 14px; backdrop-filter: blur(5px);">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                            <span class="d-none d-lg-block text-white opacity-75 hover-opacity-100 transition-all">
+                                {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
                             </span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0"
-                            aria-labelledby="notificationDropdown"
-                            style="width: 320px; max-height: 400px; overflow-y: auto;" id="notif-list">
-                            <li class="dropdown-header d-flex justify-content-between align-items-center bg-light py-2">
-                                <span class="fw-bold">การแจ้งเตือน</span>
-                                <small><a href="#" class="text-decoration-none" onclick="markAllRead(event)"
-                                        style="font-size: 0.8rem;">อ่านทั้งหมด</a></small>
-                            </li>
-                            <!-- JS will populate items here -->
-                            <li class="text-center py-4 text-muted small" id="notif-empty">
-                                <i class="far fa-bell-slash fa-2x mb-2 text-secondary opacity-50"></i><br>
-                                ไม่มีการแจ้งเตือนใหม่
-                            </li>
-                        </ul>
-                    </div>
-                    {% endif %}
-
-                    {% if user.is_authenticated %}
-                    <div class="dropdown">
-                        <a href="#"
-                            class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark fw-bold"
-                            id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user-circle fa-lg me-2 text-secondary"></i>
-                            {{ user.first_name|default:user.username }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3"
-                            aria-labelledby="userMenu">
-                            <li><a class="dropdown-item py-2" href="{% url 'profile' %}"><i
-                                        class="fas fa-user me-2 text-primary"></i>บัญชีของฉัน</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 p-2"
+                            style="background: rgba(20, 15, 30, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;">
+                            <li><a class="dropdown-item text-white-50 hover-text-white rounded-2 mb-1"
+                                    href="{% url 'profile' %}"><i class="fas fa-user me-2"></i> โปรไฟล์</a></li>
                             {% if user.is_staff %}
-                            <li><a class="dropdown-item py-2" href="/admin/"><i
-                                        class="fas fa-tachometer-alt me-2 text-primary"></i>Admin Panel</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
+                            <li><a class="dropdown-item text-white-50 hover-text-white rounded-2 mb-1" href="/admin/"><i
+                                        class="fas fa-cogs me-2"></i> จัดการระบบ</a></li>
                             {% endif %}
                             <li>
-                                <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                <hr class="dropdown-divider bg-light opacity-10 my-2">
+                            </li>
+                            <li>
+                                <form action="{% url 'logout' %}" method="post">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item py-2 text-danger"><i
-                                            class="fas fa-sign-out-alt me-2"></i>ออกจากระบบ</button>
+                                    <button type="submit" class="dropdown-item text-danger rounded-2"><i
+                                            class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ</button>
                                 </form>
                             </li>
                         </ul>
+
+                        <style>
+                            /* Dropdown Hover Fixes */
+                            .dropdown-item:hover {
+                                background: rgba(255, 255, 255, 0.1);
+                                color: white !important;
+                            }
+                        </style>
                     </div>
                     {% else %}
-                    <a href="{% url 'login' %}"
-                        class="btn btn-outline-dark rounded-pill px-3 border-0 fw-bold">เข้าสู่ระบบ</a>
-                    <a href="{% url 'register' %}" class="btn btn-brand rounded-pill px-4 shadow-sm">สมัครสมาชิก</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-glass btn-sm rounded-pill px-4">เข้าสู่ระบบ</a>
+                    <a href="{% url 'register' %}" class="btn btn-brand btn-sm">สมัครสมาชิก</a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- พื้นที่สำหรับเนื้อหาหลักในแต่ละหน้า -->
-    <!-- พื้นที่สำหรับเนื้อหาหลักในแต่ละหน้า -->
-    <main style="padding-top: 130px;">
-        <!-- Django Messages (Toast/Alert) -->
+    <!-- Main Content -->
+    <main
+        style="{% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'public_home' %}padding-top: 76px;{% endif %} flex-grow: 1;">
+        <!-- Django Messages -->
         {% if messages %}
-        <div class="container mt-3">
+        <div class="container mt-4">
             {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm"
-                role="alert">
-                {% if message.tags == 'success' %}
-                <i class="fas fa-check-circle me-2"></i>
-                {% elif message.tags == 'warning' %}
-                <i class="fas fa-exclamation-triangle me-2"></i>
-                {% elif message.tags == 'error' %}
-                <i class="fas fa-times-circle me-2"></i>
-                {% else %}
-                <i class="fas fa-info-circle me-2"></i>
-                {% endif %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             {% endfor %}
         </div>
@@ -375,180 +371,59 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- ส่วนท้ายของเว็บไซต์ (Footer) -->
-    <footer class="mt-auto">
+    <!-- Footer -->
+    <footer>
         <div class="container">
-            <div class="row g-4">
+            <div class="row g-5">
                 <div class="col-lg-4">
-                    <h5 class="fw-bold text-white mb-4">MCOT ENTERPRISE RENTAL</h5>
-                    <p class="mb-4 text-white-50">บริการเช่าสตูดิโอและอุปกรณ์ถ่ายทำมาตรฐานระดับสากล ภายใต้การดูแลของ
-                        บมจ.อสมท พร้อมทีมงานมืออาชีพ</p>
-
-                    <h6 class="text-white fw-bold mb-3">ติดตามข่าวสาร</h6>
-                    <div class="input-group mb-4">
-                        <input type="text" class="form-control bg-dark border-secondary text-white"
-                            placeholder="อีเมลของคุณ">
-                        <button class="btn btn-brand" type="button"><i class="fas fa-paper-plane"></i></button>
-                    </div>
-
-                    <div>
+                    <h5 class="text-white">MCOT ENTERPRISE</h5>
+                    <p class="small">
+                        บริการเช่าอุปกรณ์ถ่ายทำครบวงจร มาตรฐานระดับสถานีโทรทัศน์
+                        พร้อมทีมงานมืออาชีพที่พร้อมดูแลทุกขั้นตอนการผลิตของคุณ
+                    </p>
+                    <div class="mt-4">
                         <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
                         <a href="#" class="social-icon"><i class="fab fa-line"></i></a>
-                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
                         <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
                 <div class="col-lg-2 col-6">
-                    <h5>บริการของเรา</h5>
-                    <ul class="list-unstyled">
+                    <h5>บริการ</h5>
+                    <ul class="list-unstyled small">
                         <li class="mb-2"><a href="{% url 'studios' %}">เช่าสตูดิโอ</a></li>
                         <li class="mb-2"><a href="{% url 'equipment_catalog' %}">เช่าอุปกรณ์</a></li>
-                        <li class="mb-2"><a href="#">รถถ่ายทอดสด (OB)</a></li>
-                        <li class="mb-2"><a href="#">บริการ Post-Production</a></li>
+                        <li class="mb-2"><a href="{% url 'packages' %}">แพ็คเกจโปรโมชั่น</a></li>
+                        <li class="mb-2"><a href="#">รถ OB / รถปั่นไฟ</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-2 col-6">
                     <h5>ช่วยเหลือ</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><a href="#">ขั้นตอนการเช่า</a></li>
-                        <li class="mb-2"><a href="#">คำถามที่พบบ่อย</a></li>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#">วิธีการจอง / เช่า</a></li>
+                        <li class="mb-2"><a href="#">เอกสารที่ต้องใช้</a></li>
                         <li class="mb-2"><a href="#">เงื่อนไขการให้บริการ</a></li>
                         <li class="mb-2"><a href="{% url 'contact' %}">ติดต่อเรา</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4">
-                    <h5>ติดต่อเรา</h5>
-                    <ul class="list-unstyled text-light">
-                        <li class="mb-3 d-flex"><i class="fas fa-map-marker-alt mt-1 me-3 text-primary"></i> 63/1
-                            ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กทม. 10310</li>
-                        <li class="mb-3 d-flex"><i class="fas fa-phone mt-1 me-3 text-primary"></i> 02-201-6000</li>
-                        <li class="mb-3 d-flex"><i class="fas fa-envelope mt-1 me-3 text-primary"></i> rental@mcot.net
+                    <h5>สำนักงานใหญ่</h5>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2 d-flex"><i class="fas fa-map-marker-alt text-warning me-3 mt-1"></i> 63/1
+                            ถ.พระราม 9 ห้วยขวาง กทม. 10310</li>
+                        <li class="mb-2 d-flex"><i class="fas fa-phone text-warning me-3 mt-1"></i> 02-201-6000</li>
+                        <li class="mb-2 d-flex"><i class="fas fa-envelope text-warning me-3 mt-1"></i> rental@mcot.net
                         </li>
                     </ul>
                 </div>
             </div>
-            <hr class="my-5 border-secondary">
-            <div class="text-center">
-                <small>&copy; 2025 MCOT Public Company Limited. All Rights Reserved.</small>
+            <div class="border-top border-secondary mt-5 pt-4 text-center small">
+                <p class="mb-0">&copy; 2026 MCOT Public Company Limited. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap Bundle with Popper -->
+    <!-- Bootstrap Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- พื้นที่สำหรับ JavaScript เพิ่มเติม -->
-    <script>
-        // Notification Logic
-        document.addEventListener('DOMContentLoaded', function () {
-            {% if user.is_authenticated %}
-            const badge = document.getElementById('notif-badge');
-            const list = document.getElementById('notif-list');
-            const emptyState = document.getElementById('notif-empty');
-
-            function fetchNotifications() {
-                fetch('{% url "get_notifications" %}')
-                    .then(response => response.json())
-                    .then(data => {
-                        // Update Badge
-                        if (data.count > 0) {
-                            badge.textContent = data.count;
-                            badge.style.display = 'block';
-                        } else {
-                            badge.style.display = 'none';
-                        }
-
-                        // Update List
-                        // Keep header (first 2 children: header + divider)
-                        // Simple clearing strategy: remove all except elements with specific classes or recreate header
-                        // For simplicity, let's clear all LI after the first one (header)
-
-                        // Remove old items (keeping header)
-                        const items = list.querySelectorAll('li:not(.dropdown-header)');
-                        items.forEach(item => item.remove());
-
-                        if (data.items.length === 0) {
-                            list.appendChild(emptyState);
-                            emptyState.style.display = 'block';
-                        } else {
-                            // emptyState.style.display = 'none'; // Only works if we kept it appended
-
-                            data.items.forEach(item => {
-                                const li = document.createElement('li');
-                                const bgClass = item.is_read ? '' : 'bg-light';
-                                const iconClass = getIconByType(item.type);
-
-                                li.innerHTML = `
-                                    <a class="dropdown-item py-2 px-3 border-bottom ${bgClass} d-flex align-items-start" href="${item.link || '#'}" onclick="markRead(${item.id}, event)">
-                                        <div class="me-3 mt-1 text-center" style="width: 20px;">
-                                            <i class="${iconClass}"></i>
-                                        </div>
-                                        <div>
-                                            <p class="mb-0 small text-wrap">${item.message}</p>
-                                            <small class="text-muted" style="font-size: 0.7rem;">${item.time_ago}</small>
-                                        </div>
-                                    </a>
-                                `;
-                                list.appendChild(li);
-                            });
-                        }
-                    })
-                    .catch(err => console.error('Error fetching notifications:', err));
-            }
-
-            function getIconByType(type) {
-                switch (type) {
-                    case 'success': return 'fas fa-check-circle text-success';
-                    case 'warning': return 'fas fa-exclamation-triangle text-warning';
-                    case 'error': return 'fas fa-times-circle text-danger';
-                    default: return 'fas fa-info-circle text-primary';
-                }
-            }
-
-            // Global functions for onClick
-            window.markRead = function (id, event) {
-                event.preventDefault(); // Stop immediate navigation
-                const url = event.currentTarget.getAttribute('href');
-
-                fetch(`/api/notifications/read/${id}/`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': '{{ csrf_token }}'
-                    }
-                }).then(() => {
-                    fetchNotifications(); // Update UI (in case we stay)
-                    if (url && url !== '#') {
-                        window.location.href = url; // Navigate manually after read works
-                    }
-                }).catch(err => {
-                    console.error('Error marking read:', err);
-                    // Fallback navigation even if error
-                    if (url && url !== '#') {
-                        window.location.href = url;
-                    }
-                });
-            };
-
-            window.markAllRead = function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                fetch('{% url "mark_all_notifications_read" %}', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': '{{ csrf_token }}'
-                    }
-                }).then(() => fetchNotifications());
-            };
-
-            // Initial Fetch
-            fetchNotifications();
-
-            // Poll every 30 seconds
-            setInterval(fetchNotifications, 30000);
-
-            {% endif %}
-        });
-    </script>
     {% block extra_js %}{% endblock %}
 </body>
 

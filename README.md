@@ -9,6 +9,16 @@
 - Git
 - Database (SQLite เริ่มต้น, หรือ MySQL/MariaDB สำหรับ Production)
 
+## ✨ คุณสมบัติหลัก (Key Features)
+
+- **Equipment Rental**: ระบบจองอุปกรณ์ถ่ายทำ กล้อง ไฟ เสียง พร้อมเช็คสต็อก Real-time
+- **Studio Booking**: ระบบจองสตูดิโอ (Studio 1, 2, 3) พร้อมกำหนดเวลาเช่า
+- **Packages**: ระบบจองแพ็คเกจสุดคุ้ม (Bundle) ที่รวมอุปกรณ์หลายชิ้นในคลิกเดียว
+- **Production Vehicles**: [New] ระบบจองรถ OB และรถปั่นไฟ (Generators)
+- **Quotation System**: ระบบออกใบเสนอราคาและติดตามสถานะ (Pending -> Approved -> Paid)
+- **Notification**: แจ้งเตือนสถานะการจองผ่าน Email และ Web Dashboard
+
+
 ## 🛠️ การติดตั้งและเริ่มต้นใช้งาน (Installation)
 
 1. **Clone Project**
@@ -140,4 +150,10 @@ DATABASES = {
 ## 🔑 Default User (สำหรับทดสอบ)
 (หากนำเข้าข้อมูลจาก dump file เดิม)
 - **User:** `admin`
-- **Pass:** (ตามที่ตั้งไว้ หรือ `admin1234`)
+- **Pass:** `admin1234`
+- **Database Reset:** หากต้องการล้างข้อมูล (Reset Database) ให้ใช้คำสั่ง:
+  ```bash
+  rm db.sqlite3
+  python manage.py migrate
+  python seed_data.py
+  ```

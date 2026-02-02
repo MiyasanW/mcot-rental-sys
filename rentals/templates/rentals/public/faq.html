@@ -1,25 +1,15 @@
 {% extends 'rentals/public/base.html' %}
 
 {% block title %}คำถามที่พบบ่อย | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
-<!-- Page Header -->
-<div class="position-relative overflow-hidden py-5 text-center"
-    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
-
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
-        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
-    </div>
-
-    <div class="container position-relative z-2">
-        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
-            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
-            FAQ
-        </span>
-        <h1 class="display-4 fw-bold text-white mb-3">คำถามที่พบบ่อย</h1>
-        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
-            รวบรวมข้อสงสัยเกี่ยวกับการเช่า การชำระเงิน และเงื่อนไขต่างๆ
-        </p>
+<!-- Page Hero (Clean White) -->
+<div class="page-hero d-flex align-items-end justify-content-center pb-5"
+    style="min-height: 350px; background: #ffffff; border-bottom: 1px solid #f3f4f6;">
+    <div class="container text-center position-relative z-2">
+        <h1 class="display-3 fw-bold mb-2 tracking-tight text-dark">คำถามที่พบบ่อย</h1>
+        <p class="fs-5 fw-light text-muted">รวบรวมข้อสงสัยเกี่ยวกับการเช่า การชำระเงิน และเงื่อนไขต่างๆ</p>
     </div>
 </div>
 
@@ -29,12 +19,12 @@
             <div class="accordion accordion-flush" id="faqAccordion">
 
                 <!-- Category 1: Rental Process -->
-                <h5 class="fw-bold text-brand mt-4 mb-3">ขั้นตอนการเช่า (Rental Process)</h5>
+                <h5 class="fw-bold text-primary mt-4 mb-3">ขั้นตอนการเช่า (Rental Process)</h5>
 
                 <div class="accordion-item shadow-sm mb-3 border rounded">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faq1">
+                        <button class="accordion-button collapsed fw-bold text-dark" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq1">
                             1. ต้องจองล่วงหน้ากี่วัน?
                         </button>
                     </h2>
@@ -48,8 +38,8 @@
 
                 <div class="accordion-item shadow-sm mb-3 border rounded">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faq2">
+                        <button class="accordion-button collapsed fw-bold text-dark" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq2">
                             2. เอกสารที่ต้องใช้มีอะไรบ้าง?
                         </button>
                     </h2>
@@ -65,12 +55,12 @@
                 </div>
 
                 <!-- Category 2: Payment -->
-                <h5 class="fw-bold text-brand mt-4 mb-3">การชำระเงิน (Payment)</h5>
+                <h5 class="fw-bold text-primary mt-4 mb-3">การชำระเงิน (Payment)</h5>
 
                 <div class="accordion-item shadow-sm mb-3 border rounded">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faq3">
+                        <button class="accordion-button collapsed fw-bold text-dark" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq3">
                             3. ต้องมัดจำเท่าไหร่?
                         </button>
                     </h2>
@@ -84,8 +74,8 @@
 
                 <div class="accordion-item shadow-sm mb-3 border rounded">
                     <h2 class="accordion-header">
-                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#faq4">
+                        <button class="accordion-button collapsed fw-bold text-dark" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq4">
                             4. รับบัตรเครดิตหรือไม่?
                         </button>
                     </h2>
@@ -100,10 +90,10 @@
             </div>
 
             <!-- Still have questions? -->
-            <div class="text-center mt-5 p-4 bg-white rounded shadow-sm border">
-                <h5 class="fw-bold">ยังไม่พบคำตอบที่คุณต้องการ?</h5>
+            <div class="text-center mt-5 p-4 bg-light rounded shadow-sm border">
+                <h5 class="fw-bold text-dark">ยังไม่พบคำตอบที่คุณต้องการ?</h5>
                 <p class="text-muted mb-3">สอบถามทีมงานของเราได้โดยตรง</p>
-                <a href="/contact/" class="btn btn-brand rounded-pill px-4">ติดต่อเรา</a>
+                <a href="/contact/" class="btn btn-primary rounded-pill px-4">ติดต่อเรา</a>
             </div>
         </div>
     </div>

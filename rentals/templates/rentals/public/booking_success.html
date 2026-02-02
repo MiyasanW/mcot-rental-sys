@@ -4,6 +4,7 @@
 {% load custom_filters %}
 
 {% block title %}จองสำเร็จ | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
 <div class="bg-light min-vh-100 py-5">
@@ -31,9 +32,11 @@
 
                     <!-- Header Bar -->
                     <div
-                        class="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0 fw-bold"><i class="fas fa-file-invoice me-2"></i>รายละเอียดการจอง</h5>
-                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>
+                        class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text-dark"><i
+                                class="fas fa-file-invoice me-2 text-primary"></i>รายละเอียดการจอง</h5>
+                        <span class="badge bg-warning bg-opacity-10 text-dark border border-warning"><i
+                                class="fas fa-clock me-1"></i>
                             {{ booking.get_status_display }}
                         </span>
                     </div>

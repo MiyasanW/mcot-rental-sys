@@ -1,83 +1,135 @@
 {% extends 'rentals/public/base.html' %}
 
 {% block title %}เกี่ยวกับเรา | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
-<!-- Banner -->
-<!-- Page Header -->
-<div class="position-relative overflow-hidden py-5 text-center"
-    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
-
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
-        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
-    </div>
-
-    <div class="container position-relative z-2">
-        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
-            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
-            ABOUT US
-        </span>
-        <h1 class="display-4 fw-bold text-white mb-3">มาตรฐาน MCOT ระดับประเทศ</h1>
-        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
-            เราพร้อมสนับสนุนทุกจินตนาการของคุณให้เป็นจริง ด้วยอุปกรณ์และทีมงานคุณภาพ
-        </p>
+<!-- Standard Clean Header -->
+<div class="bg-white border-bottom py-5">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold mb-3">ABOUT
+                    US</span>
+                <h1 class="display-4 fw-bold text-dark mb-3">มาตรฐาน MCOT ระดับประเทศ</h1>
+                <p class="lead text-muted mb-0">
+                    เราพร้อมสนับสนุนทุกจินตนาการของคุณให้เป็นจริง ด้วยอุปกรณ์และทีมงานคุณภาพ
+                </p>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="container py-5">
-    <div class="row align-items-center mb-5">
-        <div class="col-lg-6 mb-4 mb-lg-0">
-            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop"
-                class="img-fluid rounded-4 shadow-lg" alt="About MCOT Rental">
-        </div>
-        <div class="col-lg-6 ps-lg-5">
-            <h2 class="fw-bold mb-3"><span class="text-brand">MCOT Rental</span> คือใคร?</h2>
-            <p class="text-muted lead">
-                หน่วยงานบริการเช่าอุปกรณ์ภายใต้ บมจ.อสมท (MCOT) ที่ให้บริการอุปกรณ์ถ่ายทำระดับ Broadcast Standard
-                แก่โปรดักชั่นเฮ้าส์ กองถ่ายละคร และผู้ผลิตคอนเทนต์ทั่วประเทศ
-            </p>
-            <p class="text-secondary">
-                ด้วยประสบการณ์กว่า 60 ปีในวงการโทรทัศน์ เราสะสมความเชี่ยวชาญและอุปกรณ์คุณภาพสูง ทั้งกล้อง ARRI, Sony,
-                สตูดิโอขนาดใหญ่ และระบบถ่ายทอดสด OB Truck พร้อมทีมงานมืออาชีพที่พร้อมให้คำปรึกษาตลอด 24 ชม.
-            </p>
-            <div class="mt-4">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="bg-light rounded-circle p-3 text-brand me-3"><i class="fas fa-award fa-lg"></i></div>
-                    <div>
-                        <h6 class="fw-bold mb-0">อุปกรณ์มาตรฐานสากล</h6>
-                        <small class="text-muted">บำรุงรักษาโดยทีมวิศวกร MCOT</small>
+<div class="bg-light py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop"
+                        class="img-fluid rounded-4 shadow-sm" alt="About MCOT Rental">
+                    <div
+                        class="position-absolute bottom-0 start-0 m-4 bg-white p-3 rounded-3 shadow-sm d-none d-lg-block">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-history text-primary fa-2x me-3"></i>
+                            <div>
+                                <small class="text-muted d-block text-uppercase fw-bold">Experience</small>
+                                <span class="fw-bold fs-5">60+ Years</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center">
-                    <div class="bg-light rounded-circle p-3 text-brand me-3"><i
-                            class="fas fa-hand-holding-heart fa-lg"></i></div>
-                    <div>
-                        <h6 class="fw-bold mb-0">ราคาที่เป็นมิตร</h6>
-                        <small class="text-muted">สนับสนุน Creator ทุกระดับ</small>
+            </div>
+            <div class="col-lg-6 ps-lg-5">
+                <h2 class="fw-bold mb-4 display-6">MCOT Rental คือใคร?</h2>
+                <div class="d-flex flex-column gap-4">
+                    <p class="text-muted lead mb-0">
+                        หน่วยงานบริการเช่าอุปกรณ์ภายใต้ บมจ.อสมท (MCOT) ที่ให้บริการอุปกรณ์ถ่ายทำระดับ Broadcast
+                        Standard
+                        แก่โปรดักชั่นเฮ้าส์ กองถ่ายละคร และผู้ผลิตคอนเทนต์ทั่วประเทศ
+                    </p>
+                    <p class="text-secondary">
+                        ด้วยประสบการณ์กว่า 60 ปีในวงการโทรทัศน์ เราสะสมความเชี่ยวชาญและอุปกรณ์คุณภาพสูง ทั้งกล้อง ARRI,
+                        Sony,
+                        สตูดิโอขนาดใหญ่ และระบบถ่ายทอดสด OB Truck พร้อมทีมงานมืออาชีพที่พร้อมให้คำปรึกษาตลอด 24 ชม.
+                    </p>
+
+                    <div class="row g-4 mt-1">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-white rounded-circle p-3 shadow-sm text-primary me-3 flex-shrink-0">
+                                    <i class="fas fa-award fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">มาตรฐานสากล</h6>
+                                    <small class="text-muted">อุปกรณ์ได้รับการบำรุงรักษาโดยทีมวิศวกร MCOT</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-white rounded-circle p-3 shadow-sm text-primary me-3 flex-shrink-0">
+                                    <i class="fas fa-hand-holding-heart fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">ราคาแบบมิตรภาพ</h6>
+                                    <small class="text-muted">สนับสนุน Creator ทุกระดับ งบประมาณคุยกันได้</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-4 py-5">
+            <div class="col-md-3">
+                <div
+                    class="card border-0 shadow-sm rounded-4 h-100 text-center py-4 bg-white hover-scale transition-all">
+                    <div class="card-body">
+                        <h2 class="fw-bold text-primary display-4 mb-1">500+</h2>
+                        <p class="text-muted mb-0 fw-medium">รายการอุปกรณ์</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div
+                    class="card border-0 shadow-sm rounded-4 h-100 text-center py-4 bg-white hover-scale transition-all">
+                    <div class="card-body">
+                        <h2 class="fw-bold text-primary display-4 mb-1">12</h2>
+                        <p class="text-muted mb-0 fw-medium">สตูดิโอ</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div
+                    class="card border-0 shadow-sm rounded-4 h-100 text-center py-4 bg-white hover-scale transition-all">
+                    <div class="card-body">
+                        <h2 class="fw-bold text-primary display-4 mb-1">1k+</h2>
+                        <p class="text-muted mb-0 fw-medium">ลูกค้าที่ไว้วางใจ</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div
+                    class="card border-0 shadow-sm rounded-4 h-100 text-center py-4 bg-white hover-scale transition-all">
+                    <div class="card-body">
+                        <h2 class="fw-bold text-primary display-4 mb-1">24/7</h2>
+                        <p class="text-muted mb-0 fw-medium">ทีมซัพพอร์ต</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Stats -->
-    <div class="row text-center py-5 bg-light rounded-4 g-4 my-5">
-        <div class="col-md-3">
-            <h2 class="fw-bold text-brand display-5">500+</h2>
-            <p class="text-muted">รายการอุปกรณ์</p>
-        </div>
-        <div class="col-md-3">
-            <h2 class="fw-bold text-brand display-5">12</h2>
-            <p class="text-muted">สตูดิโอ</p>
-        </div>
-        <div class="col-md-3">
-            <h2 class="fw-bold text-brand display-5">1,000+</h2>
-            <p class="text-muted">ลูกค้าที่ไว้วางใจ</p>
-        </div>
-        <div class="col-md-3">
-            <h2 class="fw-bold text-brand display-5">24/7</h2>
-            <p class="text-muted">ทีมซัพพอร์ต</p>
-        </div>
-    </div>
 </div>
+
+<style>
+    .hover-scale:hover {
+        transform: translateY(-5px);
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+</style>
 {% endblock %}

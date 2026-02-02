@@ -1,348 +1,186 @@
 {% extends 'rentals/public/base.html' %}
 {% load static %}
 {% load humanize %}
-{% load custom_filters %}
 
 {% block title %}{{ product.name }} | MCOT Enterprise Rental{% endblock %}
 
+{% block body_class %}light-theme{% endblock %}
+
 {% block content %}
-<!-- Page Header -->
-<div class="position-relative overflow-hidden py-5 text-center"
-    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
-
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
-        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
-    </div>
-
-    <div class="container position-relative z-2">
-        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
-            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
-            PRODUCT DETAIL
-        </span>
-        <h1 class="display-4 fw-bold text-white mb-3">{{ product.name }}</h1>
-        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
-            {{ product.category|get_category_label }} - อุปกรณ์คุณภาพมาตรฐาน MCOT
-        </p>
-    </div>
-</div>
-
-<div class="bg-white py-4 border-bottom">
-    <div class="container">
-        <!-- Breadcrumb -->
+<!-- Breadcrumb Header -->
+<div class="border-bottom border-light pb-4">
+    <div class="container-xl">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{% url 'equipment_catalog' %}"
-                        class="text-decoration-none text-muted">อุปกรณ์ทั้งหมด</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'equipment_catalog' %}?category={{ product.category }}"
-                        class="text-decoration-none text-muted">{{ product.category|get_category_label }}</a></li>
-                <li class="breadcrumb-item active text-purple" aria-current="page">{{ product.name }}</li>
+                        class="text-decoration-none text-secondary">สินค้าทั้งหมด</a></li>
+                <li class="breadcrumb-item active text-dark" aria-current="page">{{ product.name }}</li>
             </ol>
         </nav>
     </div>
 </div>
 
-<div class="bg-light py-5">
-    <div class="container">
-        <div class="row g-5">
-            <!-- Left Column: Image & Details -->
-            <div class="col-lg-7">
-                <!-- Main Image -->
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
-                    {% if product.image %}
-                    <img src="{{ product.image.url }}" class="img-fluid w-100 object-fit-cover" alt="{{ product.name }}"
-                        style="max-height: 550px;">
-                    {% else %}
-                    <div class="bg-white d-flex align-items-center justify-content-center text-muted"
-                        style="height: 500px;">
-                        <i class="fas fa-camera fa-5x opacity-25"></i>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Description & Specs -->
-                <div class="mb-5">
-                    <h4 class="fw-bold mb-3">รายละเอียดสินค้า</h4>
-                    <div class="bg-white p-4 rounded-4 shadow-sm text-secondary lh-lg">
-                        {% if product.description and product.description != "None" %}
-                        {{ product.description|linebreaks }}
-                        {% else %}
-                        <p class="text-muted fst-italic mb-0">ไม่มีข้อมูลเพิ่มเติม</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Related Products (Mobile/Tablet View often puts this below, but let's keep it here for flow) -->
-                {% if related_products %}
-                <div class="mt-5">
-                    <h5 class="fw-bold mb-4">สินค้าที่คุณอาจสนใจ</h5>
-                    <div class="row g-3">
-                        {% for item in related_products %}
-                        <div class="col-sm-6 col-md-4">
-                            <div class="card border-0 shadow-sm h-100 hover-lift rounded-3 overflow-hidden">
-                                <a href="{% url 'product_detail' item.id %}" class="text-decoration-none text-dark">
-                                    <div class="position-relative bg-light" style="height: 160px;">
-                                        {% if item.image %}
-                                        <img src="{{ item.image.url }}" class="w-100 h-100 object-fit-cover"
-                                            alt="{{ item.name }}">
-                                        {% else %}
-                                        <div class="d-flex align-items-center justify-content-center h-100 text-muted">
-                                            <i class="fas fa-image fa-2x opacity-25"></i>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                    <div class="card-body p-3">
-                                        <h6 class="card-title text-truncate fw-bold mb-1 small">{{ item.name }}</h6>
-                                        <p class="card-text text-muted small">&#3647;{{ item.price|floatformat:0 }}</p>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                        {% endfor %}
+<div class="container-xl py-5">
+    <div class="row g-5">
+        <!-- LEFT: Product Images -->
+        <div class="col-lg-7">
+            <div class="position-relative rounded-4 overflow-hidden border bg-light mb-4">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-auto object-fit-cover">
+                {% else %}
+                <div class="py-5 text-center text-secondary bg-light"
+                    style="min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                    <div>
+                        <i class="fas fa-image fa-3x mb-3 opacity-25"></i>
+                        <p>ไม่มีรูปภาพสินค้า</p>
                     </div>
                 </div>
                 {% endif %}
+
+                <!-- Status Badge -->
+                <div class="position-absolute top-0 end-0 m-3">
+                    {% if product.calculated_remaining > 0 %}
+                    <span class="badge bg-success text-white px-3 py-2 rounded-pill shadow-sm">
+                        <i class="fas fa-check-circle me-1"></i> พร้อมเช่า {{ product.calculated_remaining }}
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger text-white px-3 py-2 rounded-pill shadow-sm">
+                        <i class="fas fa-times-circle me-1"></i> หมดชั่วคราว
+                    </span>
+                    {% endif %}
+                </div>
             </div>
 
-            <!-- Right Column: Booking Action (Sticky) -->
-            <div class="col-lg-5">
-                <div class="sticky-top" style="top: 100px; z-index: 10;" id="product-content">
-                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                        <div class="card-body p-4 p-lg-5">
-                            <div class="mb-3">
-                                <span class="badge bg-dark rounded-pill px-3 py-2 text-uppercase ls-1"
-                                    style="font-size: 0.7rem;">
-                                    {{ product.category|get_category_label }}
-                                </span>
-                                <!-- Availability Badge -->
-                                {% if product.is_active and product.calculated_remaining > 0 %}
-                                <span id="availability-badge" class="badge {% if start_date and end_date %}bg-success{% else %}bg-secondary{% endif %} bg-opacity-10 
-                                                 {% if start_date and end_date %}text-success{% else %}text-secondary{% endif %} 
-                                                 rounded-pill px-3 py-2 ms-2 border" data-status="available"
-                                    data-qty="{{ product.calculated_remaining }}">
-                                    <i class="fas fa-circle small me-1"></i>
-                                    {% if start_date and end_date %}ว่าง {{ product.calculated_remaining|add:"0" }}{%
-                                    else %}มีของ {{ product.quantity }}{% endif %}
-                                </span>
-                                {% else %}
-                                <span class="badge bg-danger rounded-pill px-3 py-2 ms-2">สินค้าหมด</span>
-                                {% endif %}
-                            </div>
+            <!-- Description -->
+            <div class="mt-5">
+                <h4 class="fw-bold mb-3 text-dark">รายละเอียดสินค้า</h4>
+                <div class="text-secondary lh-lg">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+        </div>
 
-                            <h1 class="fw-bold mb-2 lh-sm">{{ product.name }}</h1>
-                            <div class="d-flex align-items-end mb-4 pb-4 border-bottom">
-                                <h2 class="fw-bold mb-0 me-2" style="color: var(--mcot-orange);">
-                                    &#3647;{{ product.price|floatformat:0|intcomma }}
-                                </h2>
-                                <span class="text-muted mb-1">/ วัน</span>
-                            </div>
+        <!-- RIGHT: Product Info & Action (Sticky) -->
+        <div class="col-lg-5">
+            <div class="sticky-top" style="top: 100px; z-index: 10;">
+                <div class="card border border-light shadow-sm rounded-4 p-4 bg-white">
 
-                            <!-- Date Selection -->
-                            <form action="" method="GET" class="bg-light p-3 rounded-3 mb-4"
-                                onsubmit="handleProductCheck(event)">
-                                <label class="form-label small fw-bold text-muted text-uppercase mb-2">เช็คคิวว่าง
-                                    (Check Availability)</label>
-                                <div class="row g-2">
-                                    <div class="col-6">
-                                        <input type="date" name="start_date"
-                                            class="form-control form-control-sm border-0 shadow-sm"
-                                            style="height: 45px;" value="{{ start_date }}" required>
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="date" name="end_date"
-                                            class="form-control form-control-sm border-0 shadow-sm"
-                                            style="height: 45px;" value="{{ end_date }}" required>
-                                    </div>
-                                    <div class="col-12 mt-2">
-                                        <button type="submit" class="btn btn-dark w-100 btn-sm rounded-pill py-2">
-                                            <i class="fas fa-search me-1"></i> ตรวจสอบ
-                                        </button>
+                    <div class="mb-4">
+                        <small class="text-primary fw-bold text-uppercase">{{ product.get_category_display }}</small>
+                        <h1 class="fw-bold display-6 mt-2 mb-3 text-dark">{{ product.name }}</h1>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge bg-light text-secondary border">Code: #{{ product.id|stringformat:"04d"
+                                }}</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between py-3 border-top border-bottom mb-4">
+                        <span class="text-secondary">ราคาเช่าต่อวัน</span>
+                        <span class="text-dark fw-bold h2 mb-0">฿{{ product.price|floatformat:0|intcomma }}</span>
+                    </div>
+
+                    <!-- Add to Cart Form -->
+                    <form action="{% url 'cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <!-- Hidden Date Inputs propagate filter -->
+                        <input type="hidden" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+                        <input type="hidden" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark small">วันที่ต้องการเช่า</label>
+                            <div class="d-flex gap-2 p-3 bg-light rounded-3 border">
+                                <div class="flex-grow-1">
+                                    <small class="d-block text-secondary" style="font-size: 0.75rem;">ระบุวันเริ่ม -
+                                        สิ้นสุด</small>
+                                    <div class="text-dark fw-bold">
+                                        {% if start_date and end_date %}
+                                        {{ start_date|date:"d M" }} - {{ end_date|date:"d M Y" }}
+                                        <span class="badge bg-dark text-white ms-2">{{ days }} วัน</span>
+                                        {% else %}
+                                        <span class="text-secondary fw-normal">เลือกวันที่ในหน้าค้นหา</span>
+                                        {% endif %}
                                     </div>
                                 </div>
-                            </form>
-
-                            <!-- Add to Cart -->
-                            {% if product.is_active and product.calculated_remaining > 0 %}
-                            <form action="{% url 'cart_add' product.id %}" method="POST">
-                                {% csrf_token %}
-                                <input type="hidden" name="start_date" value="{{ start_date }}">
-                                <input type="hidden" name="end_date" value="{{ end_date }}">
-
-                                <div class="mb-3">
-                                    <label class="form-label small fw-bold text-muted">จำนวนที่ต้องการเช่า</label>
-                                    <div class="input-group" style="width: 140px;">
-                                        <button class="btn btn-outline-secondary" type="button"
-                                            onclick="decrement()">-</button>
-                                        <input type="number" name="quantity" id="quantity"
-                                            class="form-control text-center border-secondary" value="1" min="1"
-                                            max="{{ product.calculated_remaining }}">
-                                        <button class="btn btn-outline-secondary" type="button"
-                                            onclick="increment()">+</button>
-                                    </div>
-                                </div>
-
-                                {% if start_date and end_date %}
-                                <button type="submit"
-                                    class="btn btn-brand w-100 btn-lg rounded-pill shadow-lg hover-lift py-3 fw-bold">
-                                    <i class="fas fa-cart-plus me-2"></i> จองเลย
-                                </button>
-                                {% else %}
-                                <button type="button"
-                                    class="btn btn-light w-100 btn-lg rounded-pill text-muted border dashed-border"
-                                    onclick="document.querySelector('input[name=start_date]').focus()">
-                                    กรุณาระบุวันที่ก่อนจอง
-                                </button>
-                                {% endif %}
-                            </form>
-                            {% else %}
-                            <button
-                                class="btn btn-secondary w-100 btn-lg rounded-pill disabled">สินค้าไม่พร้อมให้บริการ</button>
-                            {% endif %}
-
-                            <!-- Support Link -->
-                            <div class="mt-4 text-center">
-                                <a href="{% url 'contact' %}" class="text-muted small text-decoration-none">
-                                    <i class="far fa-comments me-1"></i> ต้องการใบเสนอราคาพิเศษ? ติดต่อเรา
-                                </a>
+                                <a href="{% url 'equipment_catalog' %}"
+                                    class="btn btn-sm btn-outline-secondary align-self-center">แก้วันที่</a>
                             </div>
+                        </div>
+
+                        <!-- Fixed Button Logic: Verbose If/Else to avoid syntax errors -->
+                        {% if product.calculated_remaining == 0 %}
+                        <button type="submit" disabled
+                            class="btn btn-secondary w-100 py-3 rounded-pill fw-bold shadow-sm text-white cursor-not-allowed">
+                            <i class="fas fa-times me-2"></i> สินค้าหมดชั่วคราว
+                        </button>
+                        {% else %}
+                        <button type="submit"
+                            class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm text-white">
+                            <i class="fas fa-cart-plus me-2"></i> เพิ่มลงตะกร้า
+                        </button>
+                        {% endif %}
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top text-center">
+                        <small class="text-secondary d-block mb-2">สอบถามข้อมูลเพิ่มเติม</small>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="#" class="btn btn-light rounded-circle text-success"><i
+                                    class="fab fa-line fa-lg"></i></a>
+                            <a href="#" class="btn btn-light rounded-circle text-primary"><i
+                                    class="fab fa-facebook-messenger fa-lg"></i></a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Availability Modal -->
-<div class="modal fade" id="availabilityModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg"
-            style="background-color: var(--mcot-navy); color: white;">
-            <div class="modal-body text-center p-5">
-                <div class="mb-4" id="modalIcon"></div>
-                <h4 class="fw-bold mb-3" id="modalTitle"></h4>
-                <p class="text-white-50 mb-4" id="modalMessage"></p>
-                <button type="button" class="btn btn-light rounded-pill px-5 fw-bold"
-                    data-bs-dismiss="modal">ตกลง</button>
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4 text-dark">สินค้าที่น่าสนใจอื่นๆ</h3>
+        <div class="row g-4">
+            {% for item in related_products %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'product_detail' item.id %}" class="text-decoration-none text-reset">
+                    <div
+                        class="card h-100 border border-light shadow-sm bg-white product-card rounded-4 overflow-hidden align-items-stretch">
+                        <div class="position-relative bg-light" style="padding-top: 75%;">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}"
+                                class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
+                                alt="{{ item.name }}">
+                            {% else %}
+                            <div
+                                class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-secondary opacity-50">
+                                <i class="fas fa-image opacity-25"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-3">
+                            <small class="text-secondary d-block mb-1" style="font-size: 0.75rem;">{{
+                                item.get_category_display }}</small>
+                            <h6 class="fw-bold text-dark text-truncate mb-2">{{ item.name }}</h6>
+                            <div class="text-primary fw-bold">฿{{ item.price|floatformat:0|intcomma }}</div>
+                        </div>
+                    </div>
+                </a>
             </div>
+            {% endfor %}
         </div>
     </div>
+    {% endif %}
 </div>
 
-
-<script>
-    function increment() {
-        const input = document.getElementById('quantity');
-        if (input.value < parseInt(input.max)) {
-            input.value = parseInt(input.value) + 1;
-        }
-    }
-    function decrement() {
-        const input = document.getElementById('quantity');
-        if (input.value > 1) {
-            input.value = parseInt(input.value) - 1;
-        }
-    }
-
-    // AJAX Check logic (Same logic, new UI handling)
-    async function handleProductCheck(event) {
-        event.preventDefault();
-        const form = event.target;
-        const btn = form.querySelector('button[type="submit"]');
-        const startDateInput = form.querySelector('input[name="start_date"]');
-        const endDateInput = form.querySelector('input[name="end_date"]');
-
-        if (startDateInput && endDateInput) {
-            if (!startDateInput.value || !endDateInput.value) {
-                alert('กรุณาระบุวันเริ่มต้นและวันสิ้นสุด');
-                return;
-            }
-            if (endDateInput.value < startDateInput.value) {
-                alert('วันสิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น');
-                endDateInput.value = startDateInput.value;
-                return;
-            }
-        }
-
-        const originalText = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-        try {
-            const formData = new FormData(form);
-            const params = new URLSearchParams(formData);
-            const fetchUrl = `${window.location.pathname}?${params.toString()}`;
-
-            const [response] = await Promise.all([
-                fetch(fetchUrl),
-                new Promise(resolve => setTimeout(resolve, 500))
-            ]);
-
-            if (!response.ok) throw new Error('Network error');
-            const html = await response.text();
-
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-            const newContent = doc.getElementById('product-content');
-
-            // Extract availability info
-            let modalTitle = 'ไม่สามารถตรวจสอบได้';
-            let modalMessage = 'เกิดข้อผิดพลาด';
-            let modalIcon = '<i class="fas fa-exclamation-circle fa-3x text-warning"></i>';
-
-            const newBadge = doc.querySelector('#availability-badge');
-            if (newBadge) {
-                const status = newBadge.getAttribute('data-status');
-                const qty = newBadge.getAttribute('data-qty');
-
-                if (status === 'available') {
-                    modalTitle = 'สินค้าว่าง!';
-                    modalMessage = `มีสินค้าว่างจำนวน ${qty} ชิ้น ในช่วงเวลานี้`;
-                    modalIcon = '<i class="fas fa-check-circle fa-4x text-success mb-3" style="color: #28a745 !important;"></i>';
-                } else {
-                    modalTitle = 'สินค้าไม่ว่าง';
-                    modalMessage = 'ขออภัย สินค้าถูกจองเต็มแล้วในช่วงเวลาที่คุณเลือก';
-                    modalIcon = '<i class="fas fa-times-circle fa-4x text-danger mb-3"></i>';
-                }
-            }
-
-            if (newContent) {
-                document.getElementById('product-content').innerHTML = newContent.innerHTML;
-                window.history.replaceState({}, '', fetchUrl);
-
-                // Show Modal
-                document.getElementById('modalTitle').innerText = modalTitle;
-                document.getElementById('modalMessage').innerHTML = modalMessage;
-                document.getElementById('modalIcon').innerHTML = modalIcon;
-                new bootstrap.Modal(document.getElementById('availabilityModal')).show();
-            }
-        } catch (err) {
-            console.error(err);
-            alert('Error checking availability');
-        } finally {
-            if (document.body.contains(btn)) {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            }
-        }
-    }
-</script>
-
 <style>
-    .ls-1 {
-        letter-spacing: 1px;
+    /* Minimal hover effect for related products */
+    .product-card {
+        transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    .object-fit-cover {
-        object-fit: cover;
-    }
-
-    .hover-lift:hover {
+    .product-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.15) !important;
-    }
-
-    .dashed-border {
-        border-style: dashed !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+        border-color: var(--primary) !important;
     }
 </style>
 {% endblock %}

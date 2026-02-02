@@ -1,16 +1,16 @@
 {% extends 'rentals/public/base.html' %}
 
 {% block title %}สมัครสมาชิก | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
 <div class="container py-5" style="min-height: 85vh; display: flex; align-items: center;">
     <div class="row justify-content-center w-100">
         <div class="col-md-8 col-lg-5">
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="card-header bg-gradient-primary text-white text-center py-4 position-relative"
-                    style="background: radial-gradient(circle at 10% 20%, #5e3594 0%, var(--mcot-purple) 90%);">
-                    <h3 class="fw-bold mb-1">สมัครสมาชิกใหม่</h3>
-                    <p class="mb-0 small text-white-75">สร้างบัญชีเพื่อเริ่มต้นใช้งาน</p>
+                <div class="card-header bg-white text-center py-4 position-relative border-bottom">
+                    <h3 class="fw-bold mb-1 text-dark">สมัครสมาชิกใหม่</h3>
+                    <p class="mb-0 small text-muted">สร้างบัญชีเพื่อเริ่มต้นใช้งาน</p>
                 </div>
                 <div class="card-body p-4 p-md-5 bg-white">
 
@@ -68,12 +68,11 @@
 <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content rounded-4 border-0 shadow-lg">
-            <div class="modal-header bg-gradient-primary text-white"
-                style="background: linear-gradient(135deg, #FF6600 0%, #FF9933 100%);">
-                <h5 class="modal-title fw-bold" id="termsModalLabel"><i class="fas fa-file-contract me-2"></i>
+            <div class="modal-header bg-white border-bottom">
+                <h5 class="modal-title fw-bold text-dark" id="termsModalLabel"><i
+                        class="fas fa-file-contract me-2 text-primary"></i>
                     เงื่อนไขการใช้งาน</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                    aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
                 <div class="terms-content">

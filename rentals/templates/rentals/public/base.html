@@ -7,11 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}MCOT Enterprise Rental{% endblock %}</title>
 
-    <!-- Google Fonts: 'Kanit' for Headings, 'Sarabun' for Body -->
+    <!-- Google Fonts: 'Kanit' for Headings & Modern Feel -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600;700&display=swap"
         rel="stylesheet">
 
     <!-- Bootstrap 5 CSS -->
@@ -22,331 +21,463 @@
 
     <style>
         :root {
-            /* MCOT Official Brand Palette */
-            --mcot-purple: #3e206d;
-            /* Deep Corporate Purple */
-            --mcot-purple-light: #522e8e;
-            --mcot-orange: #F26522;
-            /* Official Orange */
-            --mcot-grey: #6c757d;
-            --gold-accent: #d4a24c;
+            /* --- MCOT ENTERPRISE PRO PALETTE --- */
+            --bg-dark: #0f0c15;
+            /* Deepest Black-Purple */
+            --bg-surface: #1a1625;
+            /* Surface Card Color */
+            --bg-surface-light: #252033;
+            /* Hover State */
 
-            /* Typography */
-            --font-heading: 'Kanit', sans-serif;
-            --font-body: 'Sarabun', sans-serif;
+            --primary: #F26522;
+            /* MCOT Official Orange */
+            --primary-glow: rgba(242, 101, 34, 0.4);
+
+            --accent: #FFD700;
+            /* Gold Accent */
+            --purple-deep: #241242;
+            /* MCOT Navy Purple */
+
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+
+            /* Glass Effects */
+            --glass-bg: rgba(20, 20, 30, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-blur: blur(12px);
+
+            /* Fonts */
+            --font-main: 'Kanit', sans-serif;
+            --radius-md: 12px;
+            --radius-lg: 20px;
         }
 
         body {
-            font-family: var(--font-body);
-            background-color: #f8f9fa;
-            color: #333;
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
             overflow-x: hidden;
+            letter-spacing: 0.3px;
         }
 
+        /* --- Typography --- */
         h1,
         h2,
         h3,
         h4,
         h5,
-        h6,
-        .btn,
-        .nav-link,
-        .badge {
-            font-family: var(--font-heading);
+        h6 {
+            font-weight: 600;
+            letter-spacing: 0.5px;
         }
 
-        /* --- Navbar (Luminous Glass) --- */
-        /* --- Navbar (Luminous Glass) --- */
+        .fw-light {
+            font-weight: 300 !important;
+        }
+
+        .text-orange {
+            color: var(--primary) !important;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, #a5a5a5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff9a5b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Dark Mode Text Overrides */
+        .text-muted {
+            color: rgba(255, 255, 255, 0.6) !important;
+        }
+
+        .text-secondary {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* --- Navbar (Adaptive) --- */
         .navbar {
-            background: rgba(20, 20, 30, 0.85);
-            /* Darker, cleaner glass */
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 0.8rem 0;
-            transition: all 0.4s ease;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+            padding: 1rem 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
         }
 
-        .navbar-brand img {
-            height: 50px;
-            /* Slightly larger for impact */
-            width: auto;
-            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
-            transition: transform 0.3s ease;
-        }
-
-        .navbar-brand:hover img {
-            transform: scale(1.1);
-            filter: drop-shadow(0 0 15px rgba(242, 101, 34, 0.6));
-        }
-
+        /* Default: Dark Text (for White Pages) */
         .nav-link {
-            color: #ffffff !important;
-            /* Pure White */
+            color: #4b5563 !important;
+            /* Gray-600 */
             font-weight: 500;
             font-size: 0.95rem;
-            /* Slightly smaller for better fit */
-            margin: 0 10px;
-            /* Reduced margin */
+            margin: 0 8px;
+            padding: 0.5rem 1rem !important;
+            border-radius: 50px;
             transition: all 0.3s ease;
-            position: relative;
-            letter-spacing: 0.5px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-            white-space: nowrap;
-            /* Prevent line breaks */
         }
 
         .nav-link:hover,
         .nav-link.active {
-            color: #fff !important;
-            text-shadow: 0 0 10px #F26522, 0 0 20px #FFD700;
-            /* Neon Glow */
-        }
-
-        /* Animated Indicator - Gradient */
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 3px;
-            bottom: -5px;
-            left: 50%;
-            background: linear-gradient(90deg, #F26522, #FFD700);
-            transition: width 0.3s ease, left 0.3s ease;
-            transform: translateX(-50%);
-            box-shadow: 0 0 8px #F26522;
-        }
-
-        .nav-link:hover::after,
-        .nav-link.active::after {
-            width: 100%;
-        }
-
-        /* Navbar Toggler */
-        .navbar-toggler {
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            padding: 0.5rem;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-
-        .navbar-toggler:hover {
-            border-color: var(--mcot-orange);
+            color: var(--primary) !important;
             background: rgba(242, 101, 34, 0.1);
-            box-shadow: 0 0 10px rgba(242, 101, 34, 0.3);
         }
 
-        .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='white' stroke-width='3' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        .brand-text {
+            color: #111827 !important;
+            /* Dark Black */
         }
 
-        /* Mobile Menu Background */
+        .navbar-toggler {
+            color: #111827;
+        }
+
+        /* Scrolled State: Dark BG + White Text */
+        .navbar.scrolled {
+            background: rgba(15, 12, 21, 0.95);
+            /* Dark Glass */
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar.scrolled .nav-link {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        .navbar.scrolled .nav-link:hover,
+        .navbar.scrolled .nav-link.active {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar.scrolled .brand-text {
+            color: white !important;
+        }
+
+        .navbar.scrolled .navbar-toggler {
+            color: white;
+        }
+
+
+        /* Dark Theme Override (For Home Page) */
+        .navbar-dark-mode .nav-link {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        .navbar-dark-mode .nav-link:hover,
+        .navbar-dark-mode .nav-link.active {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar-dark-mode .brand-text {
+            color: white !important;
+        }
+
+        .navbar-dark-mode .navbar-toggler {
+            color: white;
+        }
+
+        /* Scrolled override for dark mode (same as normal scrolled) */
+        .navbar-dark-mode.scrolled .nav-link {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        /* Mobile Menu */
         @media (max-width: 991px) {
             .navbar-collapse {
-                background: rgba(62, 32, 109, 0.95);
-                /* Deep Vibrant Purple */
-                backdrop-filter: blur(25px);
+                background: rgba(26, 22, 37, 0.98);
+                backdrop-filter: blur(20px);
                 border-radius: 16px;
                 padding: 1.5rem;
                 margin-top: 1rem;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+                border: 1px solid var(--glass-border);
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
             }
         }
 
         /* --- Buttons --- */
-        .btn-brand {
-            background: linear-gradient(90deg, var(--mcot-orange), #ff8a50);
-            color: white;
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #d95a1f 100%);
             border: none;
-            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 15px rgba(242, 101, 34, 0.3);
             border-radius: 50px;
             font-weight: 500;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 10px rgba(242, 101, 34, 0.25);
-        }
-
-        .btn-brand:hover {
-            background: linear-gradient(90deg, #d9531e, #fa7d43);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(242, 101, 34, 0.4);
-        }
-
-        /* Glass Button Variant for Navbar */
-        .btn-outline-glass {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
+            padding: 0.6rem 1.8rem;
             transition: all 0.3s ease;
         }
 
-        .btn-outline-glass:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.4);
+        .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(242, 101, 34, 0.5);
+            background: linear-gradient(135deg, #ff7a3d 0%, #e85d1d 100%);
         }
 
-        /* Overrides for text highlights */
-        .text-primary {
-            color: var(--mcot-orange) !important;
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            border-radius: 50px;
+            padding: 0.6rem 1.5rem;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
         }
 
-        .text-purple {
-            color: var(--mcot-purple) !important;
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            transform: translateY(-2px);
         }
 
-        .bg-light {
-            background-color: #f8f9fa !important;
+        /* --- Unified Page Hero --- */
+        .page-hero {
+            position: relative;
+            padding-top: 160px;
+            padding-bottom: 80px;
+            background: radial-gradient(circle at 50% 30%, #2f1e4a 0%, #0f0c15 70%);
+            overflow: hidden;
+            margin-bottom: 0;
         }
 
-        /* --- Footer (Deep Purple/Navy) --- */
+        .page-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .page-hero-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            filter: blur(150px);
+            opacity: 0.15;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* --- Footer --- */
         footer {
-            background-color: #241242;
-            /* Very Dark Purple */
-            color: rgba(255, 255, 255, 0.75);
-            padding: 4rem 0 2rem;
-            border-top: 5px solid var(--mcot-purple);
+            background: #08060a;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 80px 0 40px;
+            margin-top: auto;
         }
 
         footer h5 {
             color: white;
-            font-weight: 600;
+            font-size: 1.1rem;
             margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
         footer a {
-            color: inherit;
+            color: var(--text-muted);
             text-decoration: none;
             transition: color 0.2s;
+            font-weight: 300;
         }
 
         footer a:hover {
-            color: var(--mcot-orange);
+            color: var(--primary);
         }
 
-        .social-icon {
-            width: 36px;
-            height: 36px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            display: inline-flex;
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--bg-surface-light), var(--bg-surface));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--primary);
+            display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: 8px;
+            border-radius: 50%;
+            font-weight: 600;
+        }
+
+        /* Dropdown Custom */
+        .dropdown-menu-dark-glass {
+            background: rgba(26, 22, 37, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 0.5rem;
+        }
+
+        .dropdown-item {
+            color: var(--text-muted);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
             transition: all 0.2s;
         }
 
-        .social-icon:hover {
-            background: var(--mcot-orange);
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
             color: white;
-            transform: translateY(-2px);
+        }
+
+        /* Light Theme Overrides */
+        body.light-theme {
+            background-color: #f9fafb !important;
+            color: #111827 !important;
+            padding-top: 100px !important;
+            /* Fix navbar overlap */
+            --bg-dark: #f9fafb;
+            /* Update variable for children */
+        }
+
+        body.light-theme .text-muted {
+            color: #6b7280 !important;
+        }
+
+        body.light-theme .text-secondary {
+            color: #4b5563 !important;
+        }
+
+        body.light-theme h1,
+        body.light-theme h2,
+        body.light-theme h3,
+        body.light-theme h4,
+        body.light-theme h5,
+        body.light-theme h6 {
+            color: #111827;
+        }
+
+        /* Navbar overrides for light theme */
+        body.light-theme .navbar .nav-link {
+            color: #111827 !important;
+        }
+
+        body.light-theme .navbar .navbar-brand .text-white {
+            color: #111827 !important;
+        }
+
+        body.light-theme .btn-glass {
+            color: #111827 !important;
+            border-color: rgba(0, 0, 0, 0.2) !important;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        body.light-theme .btn-glass:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Fixed: Ensure Navbar becomes White on Scroll for Light Theme */
+        body.light-theme .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        body.light-theme .navbar.scrolled .nav-link,
+        body.light-theme .navbar.scrolled .brand-text,
+        body.light-theme .navbar.scrolled .navbar-toggler {
+            color: #111827 !important;
+        }
+
+        body.light-theme .navbar.scrolled .nav-link:hover,
+        body.light-theme .navbar.scrolled .nav-link.active {
+            color: var(--primary) !important;
+            background: rgba(0, 0, 0, 0.05) !important;
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 {% block body_class %}{% endblock %}">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top">
+    <nav class="navbar navbar-expand-lg fixed-top {% block navbar_class %}{% endblock %}" id="mainNav">
         <div class="container-xl">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
-                <!-- Logo Image: Eye Only -->
+                <!-- Logo -->
                 <img src="{% static 'rentals/images/logo.png' %}" alt="MCOT"
-                    style="height: 42px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">
+                    style="filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); height: 48px;">
 
-                <!-- Brand Text: Premium State Enterprise Look -->
-                <div class="d-flex flex-column lh-1 ms-1">
-                    <div class="d-flex align-items-baseline">
-                        <span class="fw-bold text-white tracking-wide"
-                            style="font-size: 1.25rem; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">MCOT</span>
-                        <span class="fw-bold ms-1"
-                            style="font-size: 1.25rem; letter-spacing: 1px; background: linear-gradient(45deg, #F26522, #FFD700); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 4px rgba(242, 101, 34, 0.3));">RENTAL</span>
-                    </div>
+                <div class="d-flex flex-column lh-1 ms-2">
+                    <span class="fw-bold brand-text tracking-wide"
+                        style="font-size: 1.2rem; letter-spacing: 2px;">MCOT</span>
+                    <span class="fw-bold"
+                        style="font-size: 0.85rem; color: var(--primary); letter-spacing: 3px; text-transform: uppercase;">Rental</span>
                 </div>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
+                <i class="fas fa-bars fs-4"></i>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                            href="{% url 'home' %}">หน้าแรก</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'studios' in request.path %}active{% endif %}"
-                            href="{% url 'studios' %}">สตูดิโอ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'catalog' in request.path %}active{% endif %}"
-                            href="{% url 'equipment_catalog' %}">เช่าอุปกรณ์</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'packages' in request.path %}active{% endif %}"
-                            href="{% url 'packages' %}">แพ็คเกจ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'portfolio' in request.path %}active{% endif %}"
-                            href="{% url 'portfolio' %}">ผลงาน</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'contact' in request.path %}active{% endif %}"
-                            href="{% url 'contact' %}">ติดต่อเรา</a>
-                    </li>
+                    <li class="nav-item"><a
+                            class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                            href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'about' in request.path %}active{% endif %}"
+                            href="{% url 'about' %}">About</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'studios' in request.path %}active{% endif %}"
+                            href="{% url 'studios' %}">Studio</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'catalog' in request.path %}active{% endif %}"
+                            href="{% url 'equipment_catalog' %}">Equipment</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'packages' in request.path %}active{% endif %}"
+                            href="{% url 'packages' %}">Packages</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'portfolio' in request.path %}active{% endif %}"
+                            href="{% url 'portfolio' %}">Portfolio</a></li>
+                    <li class="nav-item"><a class="nav-link {% if 'contact' in request.path %}active{% endif %}"
+                            href="{% url 'contact' %}">Contact</a></li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
                     {% if user.is_authenticated %}
-                    <!-- User Menu -->
                     <div class="dropdown">
-                        <a href="#" class="text-white text-decoration-none dropdown-toggle d-flex align-items-center"
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle hide-arrow"
                             data-bs-toggle="dropdown">
-                            <div class="avatar bg-white bg-opacity-10 border border-white border-opacity-25 rounded-circle d-flex align-items-center justify-content-center text-white me-2 fw-bold"
-                                style="width: 38px; height: 38px; font-size: 14px; backdrop-filter: blur(5px);">
+                            <div class="user-avatar me-2">
                                 {{ user.username|slice:":1"|upper }}
                             </div>
-                            <span class="d-none d-lg-block text-white opacity-75 hover-opacity-100 transition-all">
-                                {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
-                            </span>
+                            <div class="d-none d-lg-block text-start lh-sm">
+                                <span class="d-block brand-text fs-6 fw-medium">{% if user.first_name %}{{
+                                    user.first_name }}{% else %}{{ user.username }}{% endif %}</span>
+                                <span class="d-block text-muted" style="font-size: 0.75rem;">Member</span>
+                            </div>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 p-2"
-                            style="background: rgba(20, 15, 30, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;">
-                            <li><a class="dropdown-item text-white-50 hover-text-white rounded-2 mb-1"
-                                    href="{% url 'profile' %}"><i class="fas fa-user me-2"></i> โปรไฟล์</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark-glass mt-3">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i
+                                        class="fas fa-user-circle me-2"></i> Profile</a></li>
                             {% if user.is_staff %}
-                            <li><a class="dropdown-item text-white-50 hover-text-white rounded-2 mb-1" href="/admin/"><i
-                                        class="fas fa-cogs me-2"></i> จัดการระบบ</a></li>
+                            <li><a class="dropdown-item" href="/admin/"><i class="fas fa-terminal me-2"></i> Admin
+                                    Panel</a></li>
                             {% endif %}
                             <li>
-                                <hr class="dropdown-divider bg-light opacity-10 my-2">
+                                <hr class="dropdown-divider bg-light opacity-10">
                             </li>
                             <li>
                                 <form action="{% url 'logout' %}" method="post">
                                     {% csrf_token %}
-                                    <button type="submit" class="dropdown-item text-danger rounded-2"><i
-                                            class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ</button>
+                                    <button type="submit" class="dropdown-item text-danger"><i
+                                            class="fas fa-sign-out-alt me-2"></i> Logout</button>
                                 </form>
                             </li>
                         </ul>
-
-                        <style>
-                            /* Dropdown Hover Fixes */
-                            .dropdown-item:hover {
-                                background: rgba(255, 255, 255, 0.1);
-                                color: white !important;
-                            }
-                        </style>
                     </div>
                     {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-outline-glass btn-sm rounded-pill px-4">เข้าสู่ระบบ</a>
-                    <a href="{% url 'register' %}" class="btn btn-brand btn-sm">สมัครสมาชิก</a>
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-glass px-4">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-sm btn-primary px-4 shadow-lg">Sign Up</a>
                     {% endif %}
                 </div>
             </div>
@@ -354,15 +485,16 @@
     </nav>
 
     <!-- Main Content -->
-    <main
-        style="{% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'public_home' %}padding-top: 76px;{% endif %} flex-grow: 1;">
-        <!-- Django Messages -->
+    <main class="flex-grow-1">
         {% if messages %}
-        <div class="container mt-4">
+        <div class="container position-fixed top-0 start-50 translate-middle-x p-3"
+            style="z-index: 2000; margin-top: 80px;">
             {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+            <div class="alert alert-dark border-0 shadow-lg text-white d-flex align-items-center gap-3 fade show"
+                style="background: rgba(20, 20, 30, 0.95); backdrop-filter: blur(10px); border-left: 4px solid var(--primary) !important;">
+                <i class="fas fa-info-circle text-orange"></i>
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="alert"></button>
             </div>
             {% endfor %}
         </div>
@@ -375,55 +507,87 @@
     <footer>
         <div class="container">
             <div class="row g-5">
-                <div class="col-lg-4">
-                    <h5 class="text-white">MCOT ENTERPRISE</h5>
-                    <p class="small">
-                        บริการเช่าอุปกรณ์ถ่ายทำครบวงจร มาตรฐานระดับสถานีโทรทัศน์
-                        พร้อมทีมงานมืออาชีพที่พร้อมดูแลทุกขั้นตอนการผลิตของคุณ
+                <div class="col-lg-5">
+                    <div class="mb-4">
+                        <img src="{% static 'rentals/images/logo.png' %}" alt="Logo" class="opacity-75"
+                            style="height: 40px; filter: grayscale(100%) brightness(200%);">
+                    </div>
+                    <p class="text-secondary fw-light lh-lg mb-4" style="max-width: 400px;">
+                        Professional broadcasting equipment rental service by MCOT Public Company Limited.
+                        Offering state-of-the-art cinematic gear, studios, and production vehicles.
                     </p>
-                    <div class="mt-4">
-                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="social-icon"><i class="fab fa-line"></i></a>
-                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    <div class="d-flex gap-3">
+                        <a href="#"
+                            class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px;"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px;"><i class="fab fa-line"></i></a>
+                        <a href="#"
+                            class="btn btn-outline-secondary rounded-circle p-0 d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px;"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
+
                 <div class="col-lg-2 col-6">
-                    <h5>บริการ</h5>
-                    <ul class="list-unstyled small">
-                        <li class="mb-2"><a href="{% url 'studios' %}">เช่าสตูดิโอ</a></li>
-                        <li class="mb-2"><a href="{% url 'equipment_catalog' %}">เช่าอุปกรณ์</a></li>
-                        <li class="mb-2"><a href="{% url 'packages' %}">แพ็คเกจโปรโมชั่น</a></li>
-                        <li class="mb-2"><a href="#">รถ OB / รถปั่นไฟ</a></li>
+                    <h5 class="opacity-50 mb-4">Services</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-3">
+                        <li><a href="{% url 'studios' %}">Studio Rental</a></li>
+                        <li><a href="{% url 'equipment_catalog' %}">Equipment List</a></li>
+                        <li><a href="{% url 'packages' %}">Production Packages</a></li>
+                        <li><a href="#">OB Vans</a></li>
                     </ul>
                 </div>
+
                 <div class="col-lg-2 col-6">
-                    <h5>ช่วยเหลือ</h5>
-                    <ul class="list-unstyled small">
-                        <li class="mb-2"><a href="#">วิธีการจอง / เช่า</a></li>
-                        <li class="mb-2"><a href="#">เอกสารที่ต้องใช้</a></li>
-                        <li class="mb-2"><a href="#">เงื่อนไขการให้บริการ</a></li>
-                        <li class="mb-2"><a href="{% url 'contact' %}">ติดต่อเรา</a></li>
+                    <h5 class="opacity-50 mb-4">Support</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-3">
+                        <li><a href="#">Booking Guide</a></li>
+                        <li><a href="#">Requirements</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Support</a></li>
                     </ul>
                 </div>
-                <div class="col-lg-4">
-                    <h5>สำนักงานใหญ่</h5>
-                    <ul class="list-unstyled small">
-                        <li class="mb-2 d-flex"><i class="fas fa-map-marker-alt text-warning me-3 mt-1"></i> 63/1
-                            ถ.พระราม 9 ห้วยขวาง กทม. 10310</li>
-                        <li class="mb-2 d-flex"><i class="fas fa-phone text-warning me-3 mt-1"></i> 02-201-6000</li>
-                        <li class="mb-2 d-flex"><i class="fas fa-envelope text-warning me-3 mt-1"></i> rental@mcot.net
+
+                <div class="col-lg-3">
+                    <h5 class="opacity-50 mb-4">Contact Us</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-3 text-secondary fw-light">
+                        <li class="d-flex gap-3">
+                            <i class="fas fa-map-marker-alt mt-1 text-orange"></i>
+                            <span>63/1 Rama 9 Road,<br>Huai Khwang, Bangkok 10310</span>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="fas fa-phone mt-1 text-orange"></i>
+                            <span>+66 2 201 6000</span>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="fas fa-envelope mt-1 text-orange"></i>
+                            <span>rental@mcot.net</span>
                         </li>
                     </ul>
                 </div>
             </div>
-            <div class="border-top border-secondary mt-5 pt-4 text-center small">
-                <p class="mb-0">&copy; 2026 MCOT Public Company Limited. All rights reserved.</p>
+
+            <div class="border-top border-secondary border-opacity-10 mt-5 pt-4 text-center">
+                <p class="text-muted small opacity-50 mb-0">&copy; 2026 MCOT Public Company Limited. All rights
+                    reserved.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap Bundle -->
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 

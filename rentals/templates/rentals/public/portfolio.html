@@ -1,117 +1,162 @@
 {% extends 'rentals/public/base.html' %}
 
 {% block title %}ผลงานของเรา | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
-<div class="position-relative overflow-hidden py-5 text-center"
-    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
-
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
-        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
-    </div>
-
-    <div class="container position-relative z-2">
-        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
-            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
-            PORTFOLIO
-        </span>
-        <h1 class="display-4 fw-bold text-white mb-3">ผลงานของเรา</h1>
-        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
-            ความสำเร็จจากลูกค้าที่ไว้วางใจใช้อุปกรณ์และสตูดิโอ MCOT ในการสร้างสรรค์ผลงานคุณภาพ
-        </p>
-    </div>
-</div>
-
-<div class="container py-5">
-    <!-- Gallery Grid -->
-    <div class="row g-4">
-        <!-- Item 1 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?q=80&w=1000&auto=format&fit=crop"
-                    class="card-img-top" alt="Music Video" style="height: 250px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="fw-bold">Music Video: วง Rock Band</h5>
-                    <p class="text-muted small mb-2"><i class="fas fa-video me-1"></i> เช่ากล้อง RED + ไฟชุดใหญ่</p>
-                    <p class="card-text text-secondary text-truncate-3">
-                        การถ่ายทำมิวสิควิดีโอกลางคืนที่ต้องการแสงสีที่แม่นยำ ทีมงานเลือกใช้ไฟ Aputure 1200d Pro จากเรา
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Item 2 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=1000&auto=format&fit=crop"
-                    class="card-img-top" alt="Commercial" style="height: 250px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="fw-bold">โฆษณาเครื่องดื่ม TVC</h5>
-                    <p class="text-muted small mb-2"><i class="fas fa-warehouse me-1"></i> เช่าสตูดิโอ 1</p>
-                    <p class="card-text text-secondary text-truncate-3">
-                        ถ่ายทำในสตูดิโอขนาดใหญ่ พร้อมฉาก Green Screen สำหรับทำ CG ซ้อนภาพสินค้า
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Item 3 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e63?q=80&w=1000&auto=format&fit=crop"
-                    class="card-img-top" alt="Documentary" style="height: 250px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="fw-bold">สารคดีท่องเที่ยวต่างประเทศ</h5>
-                    <p class="text-muted small mb-2"><i class="fas fa-camera me-1"></i> เช่า Sony A7S III Set</p>
-                    <p class="card-text text-secondary text-truncate-3">
-                        ทีมงานต้องการอุปกรณ์ที่คล่องตัวและเบา เหมาะสำหรับการเดินทางไกลและถ่ายในที่แสงน้อย
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Item 4 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44c?q=80&w=1000&auto=format&fit=crop"
-                    class="card-img-top" alt="Live Event" style="height: 250px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="fw-bold">ถ่ายทอดสดงานอีเวนท์</h5>
-                    <p class="text-muted small mb-2"><i class="fas fa-broadcast-tower me-1"></i> OB Truck Full System
-                    </p>
-                    <p class="card-text text-secondary text-truncate-3">
-                        บริการรถถ่ายทอดสด 4K เต็มระบบ พร้อมทีมงานเทคนิค สำหรับงานเปิดตัวสินค้าใจกลางเมือง
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Item 5 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <img src="https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?q=80&w=1000&auto=format&fit=crop"
-                    class="card-img-top" alt="Short Film" style="height: 250px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="fw-bold">หนังสั้นนักศึกษา</h5>
-                    <p class="text-muted small mb-2"><i class="fas fa-university me-1"></i> Package Starter Set</p>
-                    <p class="card-text text-secondary text-truncate-3">
-                        สนับสนุนผลงานคนรุ่นใหม่ ด้วยราคาพิเศษสำหรับนักศึกษา พร้อมให้คำแนะนำการใช้อุปกรณ์
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Item 6 -->
-        <div class="col-lg-4 col-md-6">
-            <div class="card border-0 shadow-sm h-100 bg-light d-flex align-items-center justify-content-center"
-                style="min-height: 350px;">
-                <div class="text-center">
-                    <h5 class="fw-bold text-muted mb-3">ร่วมงานกับเรา?</h5>
-                    <a href="/contact/" class="btn btn-brand rounded-pill btn-lg">เริ่มโปรเจกต์ของคุณ</a>
-                </div>
+<div class="bg-white border-bottom py-5">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <span
+                    class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold mb-3">PORTFOLIO</span>
+                <h1 class="display-4 fw-bold text-dark mb-3">ผลงานของเรา</h1>
+                <p class="lead text-muted mb-0">
+                    ความสำเร็จจากลูกค้าที่ไว้วางใจใช้อุปกรณ์และสตูดิโอ MCOT ในการสร้างสรรค์ผลงานคุณภาพ
+                </p>
             </div>
         </div>
     </div>
 </div>
+
+<div class="bg-light py-5 min-vh-100">
+    <div class="container py-4">
+        <!-- Gallery Grid -->
+        <div class="row g-4">
+            <!-- Item 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
+                    <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?q=80&w=1000&auto=format&fit=crop"
+                        class="card-img-top" alt="Music Video" style="height: 240px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border fw-normal">Music Video</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">วง Rock Band</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-video me-1 text-primary"></i> เช่ากล้อง RED +
+                            ไฟชุดใหญ่</p>
+                        <p class="card-text text-secondary text-truncate-3 small">
+                            การถ่ายทำมิวสิควิดีโอกลางคืนที่ต้องการแสงสีที่แม่นยำ ทีมงานเลือกใช้ไฟ Aputure 1200d Pro
+                            จากเรา
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
+                    <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=1000&auto=format&fit=crop"
+                        class="card-img-top" alt="Commercial" style="height: 240px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border fw-normal">TV Commercial</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">โฆษณาเครื่องดื่ม TVC</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-warehouse me-1 text-primary"></i> เช่าสตูดิโอ
+                            1</p>
+                        <p class="card-text text-secondary text-truncate-3 small">
+                            ถ่ายทำในสตูดิโอขนาดใหญ่ พร้อมฉาก Green Screen สำหรับทำ CG ซ้อนภาพสินค้า
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
+                    <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e63?q=80&w=1000&auto=format&fit=crop"
+                        class="card-img-top" alt="Documentary" style="height: 240px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border fw-normal">Documentary</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">สารคดีท่องเที่ยวต่างประเทศ</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-camera me-1 text-primary"></i> เช่า Sony A7S
+                            III Set</p>
+                        <p class="card-text text-secondary text-truncate-3 small">
+                            ทีมงานต้องการอุปกรณ์ที่คล่องตัวและเบา เหมาะสำหรับการเดินทางไกลและถ่ายในที่แสงน้อย
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44c?q=80&w=1000&auto=format&fit=crop"
+                        class="card-img-top" alt="Live Event" style="height: 240px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border fw-normal">Live Event</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">ถ่ายทอดสดงานอีเวนท์</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-broadcast-tower me-1 text-primary"></i> OB
+                            Truck Full System
+                        </p>
+                        <p class="card-text text-secondary text-truncate-3 small">
+                            บริการรถถ่ายทอดสด 4K เต็มระบบ พร้อมทีมงานเทคนิค สำหรับงานเปิดตัวสินค้าใจกลางเมือง
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden hover-lift">
+                    <img src="https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?q=80&w=1000&auto=format&fit=crop"
+                        class="card-img-top" alt="Short Film" style="height: 240px; object-fit: cover;">
+                    <div class="card-body p-4">
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border fw-normal">Short Film</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">หนังสั้นนักศึกษา</h5>
+                        <p class="text-muted small mb-3"><i class="fas fa-university me-1 text-primary"></i> Package
+                            Starter Set</p>
+                        <p class="card-text text-secondary text-truncate-3 small">
+                            สนับสนุนผลงานคนรุ่นใหม่ ด้วยราคาพิเศษสำหรับนักศึกษา พร้อมให้คำแนะนำการใช้อุปกรณ์
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 6 (CTA) -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-2 border-dashed border-primary bg-primary bg-opacity-10 h-100 rounded-4 d-flex align-items-center justify-content-center text-center p-4 hover-lift"
+                    style="min-height: 480px;">
+                    <div>
+                        <div class="bg-white rounded-circle p-4 shadow-sm text-primary mb-4 d-inline-block">
+                            <i class="fas fa-plus fa-2x"></i>
+                        </div>
+                        <h4 class="fw-bold">ร่วมงานกับเรา?</h4>
+                        <p class="text-muted mb-4 px-4">เราพร้อมเป็นส่วนหนึ่งในความสำเร็จของคุณ
+                            เริ่มต้นโปรเจกต์ใหม่ไปพร้อมกัน</p>
+                        <a href="{% url 'contact' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                            ติดต่อเรา <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .text-truncate-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
 {% endblock %}

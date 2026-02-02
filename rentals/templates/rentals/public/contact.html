@@ -1,40 +1,21 @@
 {% extends 'rentals/public/base.html' %}
 
 {% block title %}ติดต่อเรา | MCOT Rental{% endblock %}
+{% block body_class %}light-theme{% endblock %}
 
 {% block content %}
-<!-- Page Header -->
-<div class="position-relative overflow-hidden py-5 text-center"
-    style="background: radial-gradient(circle at 50% 50%, #5e3594 0%, var(--mcot-purple) 70%, #241242 100%); margin-top: -1px;">
-
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10"
-        style="background-image: radial-gradient(var(--mcot-orange) 1px, transparent 1px); background-size: 24px 24px;">
-    </div>
-
-    <div class="container position-relative z-2">
-        <span class="badge rounded-pill mb-3 px-3 py-2 fw-normal ls-1"
-            style="background-color: rgba(255,255,255,0.1); color: var(--mcot-orange); border: 1px solid rgba(255,255,255,0.1);">
-            CONTACT US
-        </span>
-        <h1 class="display-4 fw-bold text-white mb-3">ติดต่อเรา</h1>
-        <p class="text-white-50 mx-auto" style="max-width: 600px; font-weight: 300;">
-            ทีมงาน MCOT Rental พร้อมดูแลและให้คำแนะนำตลอด 24 ชั่วโมง
-        </p>
-    </div>
-</div>
-
 <div class="container py-5">
     <div class="row g-5">
         <!-- Contact Info -->
         <div class="col-lg-5">
-            <h2 class="fw-bold mb-4 text-purple">ข้อมูลการติดต่อ</h2>
+            <h1 class="fw-bold mb-4">ติดต่อ <span class="text-primary">เรา</span></h1>
             <p class="text-muted mb-4">
                 มีข้อสงสัยเกี่ยวกับอุปกรณ์ หรือต้องการปรึกษางานโปรดักชั่น?
-                สามารถติดต่อเราได้ตามช่องทางด้านล่าง
+                ทีมงาน MCOT Rental พร้อมดูแลและให้คำแนะนำตลอด 24 ชั่วโมง
             </p>
 
             <div class="d-flex mb-4">
-                <div class="bg-light rounded-circle p-3 text-brand me-3"
+                <div class="bg-light rounded-circle p-3 text-primary me-3"
                     style="width: 60px; height: 60px; text-align: center;">
                     <i class="fas fa-map-marker-alt fa-lg"></i>
                 </div>
@@ -45,7 +26,7 @@
             </div>
 
             <div class="d-flex mb-4">
-                <div class="bg-light rounded-circle p-3 text-brand me-3"
+                <div class="bg-light rounded-circle p-3 text-primary me-3"
                     style="width: 60px; height: 60px; text-align: center;">
                     <i class="fas fa-phone fa-lg"></i>
                 </div>
@@ -57,7 +38,7 @@
             </div>
 
             <div class="d-flex mb-4">
-                <div class="bg-light rounded-circle p-3 text-brand me-3"
+                <div class="bg-light rounded-circle p-3 text-primary me-3"
                     style="width: 60px; height: 60px; text-align: center;">
                     <i class="fab fa-line fa-lg"></i>
                 </div>
@@ -102,7 +83,7 @@
                         <textarea class="form-control" rows="3" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
                     </div>
                     <div class="col-12">
-                        <button type="submit" class="btn btn-brand w-100 rounded-pill">ส่งข้อความ</button>
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill">ส่งข้อความ</button>
                     </div>
                 </div>
             </form>

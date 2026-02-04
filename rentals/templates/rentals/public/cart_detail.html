@@ -8,14 +8,23 @@
 
 {% block content %}
 <div class="bg-light min-vh-100 py-5">
-    <div class="container">
-        <!-- Header -->
-        <div class="d-flex align-items-center mb-5">
-            <h1 class="fw-bold display-6 mb-0 text-dark">ตะกร้า<span class="text-primary">สินค้า</span></h1>
-            <span class="badge bg-white text-dark shadow-sm rounded-pill ms-3 px-3 py-2 border">
+    <!-- Modern Hero Header -->
+    <!-- Modern Hero Header -->
+    <header class="section-header py-5 position-relative overflow-hidden text-center mb-5"
+        style="background: radial-gradient(circle at 100% 0%, rgba(242, 111, 33, 0.15) 0%, rgba(255, 255, 255, 0) 60%), radial-gradient(circle at 0% 100%, rgba(102, 51, 153, 0.1) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); margin-top: -3rem;">
+        <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25"
+            style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px;">
+        </div>
+        <div class="container position-relative z-2">
+            <h1 class="display-5 fw-bold mb-0 text-dark">ตะกร้า<span class="text-primary">สินค้า</span></h1>
+            <span class="badge bg-white text-primary border shadow-sm rounded-pill px-3 py-2 mt-3">
                 {{ cart|length }} รายการ
             </span>
         </div>
+    </header>
+
+    <div class="container" style="margin-top: -2rem;">
+        <!-- Header (Removed old text header) -->
 
         {% if cart|length > 0 %}
         <div class="row g-5">
@@ -228,7 +237,7 @@
 
                         {% if start_date and end_date %}
                         <a href="{% url 'checkout' %}"
-                            class="btn btn-primary w-100 btn-lg rounded-pill shadow-sm fw-bold py-3 text-white">
+                            class="btn btn-primary w-100 btn-lg rounded-pill shadow-sm fw-bold py-3 text-white btn-hover-scale">
                             ดำเนินการจอง <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                         {% else %}
@@ -236,7 +245,7 @@
                             <i class="fas fa-exclamation-triangle me-2"></i> กรุณาเลือกวันที่ก่อนจอง
                         </div>
                         <a href="{% url 'equipment_catalog' %}"
-                            class="btn btn-outline-primary w-100 rounded-pill fw-bold">
+                            class="btn btn-outline-primary w-100 rounded-pill fw-bold btn-hover-scale">
                             กลับไปเลือกวันที่
                         </a>
                         {% endif %}
@@ -255,17 +264,24 @@
         {% else %}
         <!-- Empty Cart State -->
         <div class="text-center py-5">
-            <div class="mb-4 text-light-gray opacity-25">
+            <div class="mb-4 text-secondary opacity-25">
                 <i class="fas fa-shopping-basket fa-7x"></i>
             </div>
             <h3 class="fw-bold text-dark mb-3">ไม่มีสินค้าในตะกร้า</h3>
             <p class="text-secondary mb-5">ลองค้นหาอุปกรณ์ที่คุณต้องการ แล้วกดเพิ่มลงในตะกร้าได้เลยครับ</p>
             <a href="{% url 'equipment_catalog' %}"
-                class="btn btn-primary rounded-pill px-5 py-3 shadow-sm fw-bold text-white">
+                class="btn btn-primary rounded-pill px-5 py-3 shadow-sm fw-bold text-white btn-hover-scale">
                 <i class="fas fa-search me-2"></i> ค้นหาอุปกรณ์
             </a>
         </div>
         {% endif %}
     </div>
 </div>
+
+<style>
+    .btn-hover-scale:hover {
+        transform: scale(1.02);
+        transition: transform 0.2s ease;
+    }
+</style>
 {% endblock %}

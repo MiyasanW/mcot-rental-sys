@@ -146,20 +146,51 @@ def product_detail(request, product_id):
         is_active=True
     ).exclude(id=product.id)[:4]
     
-    return render(request, 'rentals/public/product_detail.html', {
+    context = {
         'product': product,
         'related_products': related_products,
-        'start_date': start_date,
-        'end_date': end_date,
-    })
+        'start_date': search_start_date if search_start_date else start_date,
+        'end_date': search_end_date if search_end_date else end_date,
+    }
+    
+    if search_start_date and search_end_date:
+        # Use .date() to avoid timezone/time difference issues affecting day count
+        delta = search_end_date.date() - search_start_date.date()
+        context['days'] = max(1, delta.days + 1)
+    else:
+        context['days'] = 1
+
+    return render(request, 'rentals/public/product_detail.html', context)
 
 def studios(request):
     """
     หน้าแสดงรายการสตูดิโอ (Studio List)
     """
-    studios = Studio.objects.all()
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    studios = Studio.objects.all().order_by('name')
+    
+    if start_date and end_date:
+        try:
+            from datetime import datetime
+            from rentals.services.availability import AvailabilityService
+            
+            s_dt = datetime.strptime(start_date, "%Y-%m-%d")
+            e_dt = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            
+            for studio in studios:
+                is_available, _ = AvailabilityService.check_resource_overlap('studios', studio, s_dt, e_dt)
+                studio.is_available = is_available
+                studio.is_date_filtered = True
+                
+        except ValueError:
+            pass
+
     return render(request, 'rentals/public/studios.html', {
-        'studios': studios
+        'studios': studios,
+        'start_date': start_date,
+        'end_date': end_date
     })
 
 def studio_detail(request, studio_id):
@@ -225,7 +256,26 @@ def studio_booking(request, studio_id):
             s_dt = datetime.strptime(f"{start_date} {start_time}", "%Y-%m-%d %H:%M")
             e_dt = datetime.strptime(f"{end_date} {end_time}", "%Y-%m-%d %H:%M")
             
-            # Create Booking
+            # 1. Validate Availability
+            from rentals.services.availability import AvailabilityService
+            is_valid, conflict = AvailabilityService.check_resource_overlap('studios', studio, s_dt, e_dt)
+            
+            if not is_valid:
+                # Format conflict message
+                conflict_msg = f"ขออภัย สตูดิโอไม่ว่างในช่วงเวลานี้ (ติดจอง Booking #{conflict.id})"
+                return render(request, 'rentals/public/studio_booking.html', {
+                    'studio': studio, 
+                    'error': conflict_msg,
+                    'start_date': start_date,
+                    'end_date': end_date,
+                    'start_time': start_time,
+                    'end_time': end_time,
+                    'initial_name': customer_name,
+                    'initial_phone': customer_phone,
+                    'initial_email': customer_email
+                })
+
+            # 2. Create Booking
             booking = Booking.objects.create(
                 customer_name=customer_name,
                 customer_phone=customer_phone,
@@ -237,8 +287,17 @@ def studio_booking(request, studio_id):
             )
             booking.studios.add(studio)
             
-            # Notification logic (Optional but good)
-            # send_line_notify(...)
+            # 3. Send Notification
+            from rentals.services.notify import send_line_notify
+            try:
+                msg = f"\n📦 จองสตูดิโอใหม่ #{booking.id}\n" \
+                      f"ลูกค้า: {booking.customer_name}\n" \
+                      f"สตูดิโอ: {studio.name}\n" \
+                      f"วันที่: {s_dt.strftime('%d/%m/%Y %H:%M')} - {e_dt.strftime('%H:%M')}\n" \
+                      f"สถานะ: รอตรวจสอบ (Draft)"
+                send_line_notify(msg)
+            except Exception:
+                pass # Fail silently for notification
             
             return render(request, 'rentals/public/booking_success.html', {'booking': booking})
             

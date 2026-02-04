@@ -311,6 +311,9 @@ class Booking(models.Model):
                 is_valid, conflict = AvailabilityService.check_resource_overlap('studios', studio, self.start_time, self.end_time, exclude_booking_id=self.pk)
                 if not is_valid:
                     raise ValidationError(f"สตูดิโอ '{studio.name}' ไม่ว่างในช่วงเวลาที่เลือก (Booking #{conflict.id})")
+
+    @property
+    def is_overdue(self):
         """
         ตรวจสอบว่าจองนี้เกินกำหนดส่งคืนหรือไม่
         """

@@ -7,56 +7,81 @@
 {% block body_class %}light-theme{% endblock %}
 
 {% block content %}
-<!-- Page Hero -->
-<div class="page-hero d-flex align-items-end justify-content-center pb-5"
-    style="min-height: 350px; background: #fff; border-bottom: 1px solid rgba(0,0,0,0.05);">
+<!-- Page Hero (UI Builder: Hero Component) -->
+<div class="page-hero d-flex align-items-center justify-content-center position-relative overflow-hidden"
+    style="min-height: 220px; background: radial-gradient(circle at 100% 0%, rgba(242, 111, 33, 0.15) 0%, rgba(255, 255, 255, 0) 60%), radial-gradient(circle at 0% 100%, rgba(102, 51, 153, 0.1) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);">
+
+    <!-- Decorative Pattern -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25"
+        style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px;"></div>
+
     <div class="container text-center position-relative z-2">
-        <h1 class="display-3 fw-bold mb-2 tracking-tight text-dark">รายการอุปกรณ์</h1>
-        <p class="fs-5 fw-light text-muted">อุปกรณ์ออกอากาศระดับมืออาชีพ</p>
+        <span
+            class="badge bg-white text-primary shadow-sm rounded-pill px-3 py-2 mb-3 fw-bold tracking-wide text-uppercase border border-light">
+            อุปกรณ์ระดับมืออาชีพ
+        </span>
+        <h1 class="display-3 fw-bold mb-3 tracking-tight text-dark ls-tight title-grad">
+            รายการอุปกรณ์ (Catalog)
+        </h1>
+        <p class="fs-5 fw-light text-secondary mb-0" style="max-width: 600px; margin: 0 auto;">
+            ค้นพบอุปกรณ์กล้อง ไฟ และเสียง มาตรฐานสากลสำหรับการผลิตสื่อของคุณ
+        </p>
     </div>
 </div>
 
-<div class="container-xl position-relative z-2" style="margin-top: 40px;">
+<div class="container-xl position-relative z-2" style="margin-top: -60px;">
     <div class="row g-5">
-        <!-- Sidebar Filter -->
+        <!-- Sidebar Filter (UI Builder: Sidebar Component) -->
         <div class="col-lg-3">
             <div class="sticky-top" style="top: 100px; z-index: 10;">
-                <div class="mb-4">
-                    <h6 class="fw-bold text-uppercase text-secondary small mb-3 ls-1">หมวดหมู่</h6>
-                    <div class="list-group list-group-flush">
+                <!-- Filter Card -->
+                <div class="bg-white rounded-4 shadow-sm p-4 mb-4 border position-relative overflow-hidden">
+                    <div class="position-absolute top-0 start-0 w-100 h-1 d-block bg-primary"></div>
+                    <h6 class="fw-bold text-uppercase text-dark small mb-4 ls-1 d-flex align-items-center">
+                        <i class="fas fa-layer-group me-2 text-primary"></i> หมวดหมู่สินค้า
+                    </h6>
+                    <div class="list-group list-group-flush gap-2">
                         <a href="{% url 'equipment_catalog' %}?q={{ query }}&start_date={{ start_date }}&end_date={{ end_date }}"
-                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-3 py-2 rounded-2 mb-1
-                           {% if not current_category %}bg-primary text-white fw-medium{% else %}bg-transparent text-secondary{% endif %}">
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-3 py-2 rounded-3 transition-all
+                           {% if not current_category %}bg-primary text-white fw-medium shadow-sm{% else %}bg-light text-secondary border-0{% endif %}">
                             <span>อุปกรณ์ทั้งหมด</span>
-                            {% if not current_category %}<i class="fas fa-check small"></i>{% endif %}
+                            {% if not current_category %}<i class="fas fa-arrow-right small"></i>{% endif %}
                         </a>
 
                         {% for cat_code, cat_label in categories %}
                         <a href="{% url 'equipment_catalog' %}?category={{ cat_code }}&q={{ query }}&start_date={{ start_date }}&end_date={{ end_date }}"
-                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-3 py-2 rounded-2 mb-1
-                           {% if current_category == cat_code %}bg-primary text-white fw-medium{% else %}bg-transparent text-secondary{% endif %}">
+                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-3 py-2 rounded-3 transition-all
+                           {% if current_category == cat_code %}bg-primary text-white fw-medium shadow-sm{% else %}bg-light text-secondary border-0{% endif %}">
                             <span>{{ cat_label }}</span>
-                            {% if current_category == cat_code %}<i class="fas fa-check small"></i>{% endif %}
+                            {% if current_category == cat_code %}<i class="fas fa-arrow-right small"></i>{% endif %}
                         </a>
                         {% endfor %}
                     </div>
                 </div>
 
                 <!-- Contact Widget -->
-                <div class="p-4 rounded-3 bg-white border shadow-sm text-center">
-                    <i class="fas fa-headset fa-2x text-primary mb-3"></i>
-                    <h6 class="fw-bold text-dark mb-2">ต้องการคำแนะนำ?</h6>
-                    <p class="text-muted small mb-3">ทีมงานของเราพร้อมช่วยเลือกอุปกรณ์ที่เหมาะกับงานของคุณ</p>
-                    <a href="{% url 'contact' %}" class="btn btn-sm btn-outline-primary rounded-pill px-4">ติดต่อเรา</a>
+                <div
+                    class="p-4 rounded-4 bg-white shadow-sm border text-center position-relative overflow-hidden group-hover-effect">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 bg-gradient-primary opacity-10"
+                        style="z-index: 0;"></div>
+                    <div class="position-relative z-1">
+                        <div class="mb-3 d-inline-block p-3 rounded-circle bg-primary bg-opacity-10 text-primary">
+                            <i class="fas fa-headset fa-2x"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-2">ต้องการความช่วยเหลือ?</h6>
+                        <p class="text-secondary small mb-3">ทีมงานของเราพร้อมให้คำแนะนำในการเลือกอุปกรณ์</p>
+                        <a href="{% url 'contact' %}"
+                            class="btn btn-sm btn-dark rounded-pill px-4 shadow-sm">ติดต่อเรา</a>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Main Content -->
+        <!-- Main Content (UI Builder: Grid Zone) -->
         <div class="col-lg-9">
 
             <!-- Search & Filter Bar -->
-            <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-4 border-bottom gap-3">
+            <div class="card border shadow-sm rounded-4 p-3 mb-4 bg-white">
                 <form method="get" class="d-flex flex-wrap align-items-center gap-3 w-100">
                     {% if current_category %}
                     <input type="hidden" name="category" value="{{ current_category }}">
@@ -66,15 +91,17 @@
                         <i
                             class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary opacity-50"></i>
                         <input type="text" name="q" value="{{ query }}"
-                            class="form-control ps-5 py-2 border-light bg-light text-dark"
-                            placeholder="ค้นหากล้อง, ไฟ, เสียง...">
+                            class="form-control ps-5 py-2 border-0 bg-light text-dark rounded-pill"
+                            placeholder="ค้นหาอุปกรณ์...">
                     </div>
 
                     <div class="d-flex gap-2">
                         <input type="date" name="start_date" value="{{ start_date }}"
-                            class="form-control py-2 text-secondary border-light bg-light" style="width: auto;">
+                            class="form-control py-2 text-secondary border-0 bg-light rounded-pill"
+                            style="width: auto;">
                         <input type="date" name="end_date" value="{{ end_date }}"
-                            class="form-control py-2 text-secondary border-light bg-light" style="width: auto;">
+                            class="form-control py-2 text-secondary border-0 bg-light rounded-pill"
+                            style="width: auto;">
                     </div>
 
                     <button type="submit"
@@ -86,73 +113,98 @@
             <div class="row g-4">
                 {% for item in equipment_list %}
                 <div class="col-md-6 col-xl-4">
-                    <a href="{% url 'product_detail' item.id %}"
-                        class="card h-100 border border-light shadow-sm text-decoration-none text-reset overflow-hidden"
-                        style="border-radius: 16px; transition: transform 0.2s, box-shadow 0.2s;">
+                    <a href="{% url 'product_detail' item.id %}?start_date={{ start_date }}&end_date={{ end_date }}"
+                        class="text-decoration-none">
+                        <div
+                            class="card h-100 shadow-hover-lg transition-all rounded-4 overflow-hidden bg-white product-card">
 
-                        <!-- Image Area -->
-                        <div class="position-relative bg-light" style="padding-top: 70%;">
-                            {% if item.image %}
-                            <img src="{{ item.image.url }}" alt="{{ item.name }}"
-                                class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
-                            {% else %}
-                            <div
-                                class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-secondary opacity-50">
-                                <i class="fas fa-image fa-3x"></i>
-                            </div>
-                            {% endif %}
-
-                            <!-- Status Badge -->
-                            <div class="position-absolute top-0 end-0 p-3">
-                                {% if item.quantity > 0 %}
-                                <span class="badge bg-white text-success shadow-sm rounded-pill px-3 py-2 fw-medium">
-                                    <i class="fas fa-circle small me-1"></i> พร้อมเช่า
-                                </span>
+                            <!-- Image Area -->
+                            <div class="position-relative bg-light" style="padding-top: 65%;">
+                                {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}"
+                                    class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover transition-transform">
                                 {% else %}
-                                <span class="badge bg-white text-danger shadow-sm rounded-pill px-3 py-2 fw-medium">
-                                    <i class="fas fa-circle small me-1"></i> ไม่ว่าง
-                                </span>
+                                <div
+                                    class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center text-secondary opacity-25">
+                                    <i class="fas fa-image fa-3x"></i>
+                                </div>
                                 {% endif %}
-                            </div>
-                        </div>
 
-                        <!-- Content -->
-                        <div class="card-body p-4 d-flex flex-column bg-white">
-                            <div class="mb-3">
-                                <small class="text-primary fw-bold text-uppercase d-block mb-1"
-                                    style="font-size: 0.75rem;">
-                                    {{ item.get_category_display }}
-                                </small>
-                                <h5 class="card-title text-dark fw-bold mb-0 text-truncate">{{ item.name }}</h5>
+                                <!-- Minimalist Badge -->
+                                <div class="position-absolute top-0 end-0 p-3">
+                                    {% if item.calculated_remaining > 0 %}
+                                    <span
+                                        class="badge bg-white text-dark shadow-sm rounded-pill px-3 py-2 fw-medium border d-flex align-items-center gap-2">
+                                        <span class="d-block rounded-circle bg-success"
+                                            style="width: 8px; height: 8px;"></span>
+                                        <span class="small">ว่าง</span>
+                                    </span>
+                                    {% else %}
+                                    <span
+                                        class="badge bg-white text-dark shadow-sm rounded-pill px-3 py-2 fw-medium border d-flex align-items-center gap-2">
+                                        <span class="d-block rounded-circle bg-danger"
+                                            style="width: 8px; height: 8px;"></span>
+                                        <span class="small">ไม่ว่าง</span>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="card-body p-4 d-flex flex-column">
+
+                                <!-- Category -->
+                                <div class="mb-2">
+                                    <small class="text-primary fw-bold text-uppercase tracking-wider"
+                                        style="font-size: 0.75rem;">
+                                        {{ item.get_category_display }}
+                                    </small>
+                                </div>
+
+                                <!-- Title -->
+                                <h5 class="card-title text-dark fw-bold mb-2 lh-base text-truncate-2"
+                                    style="min-height: 3rem;">
+                                    {{ item.name }}
+                                </h5>
+
+                                <!-- Description (Optional - can be shorter or removed for minimal look) -->
                                 {% if item.description %}
-                                <p class="card-text text-secondary small mt-2 mb-0 text-truncate-2"
-                                    style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.8em;">
+                                <p class="card-text text-secondary small mb-4 text-truncate-2"
+                                    style="font-weight: 300;">
                                     {{ item.description|striptags }}
                                 </p>
+                                {% else %}
+                                <div class="mb-4"></div>
                                 {% endif %}
-                            </div>
 
-                            <hr class="my-3 text-secondary opacity-10">
-
-                            <div class="mt-auto d-flex align-items-center justify-content-between">
-                                <div>
-                                    <span class="d-block text-dark fw-bold h5 mb-0">
-                                        {{ item.price|floatformat:2|intcomma }}
-                                        <small class="text-secondary fw-normal fs-6">บาท/วัน</small>
-                                    </span>
+                                <!-- Footer: Price & Action -->
+                                <div class="mt-auto d-flex align-items-end justify-content-between border-top pt-3">
+                                    <div>
+                                        <div class="d-flex align-items-baseline gap-1">
+                                            <span class="h4 fw-bolder text-dark mb-0 font-monospace">
+                                                {{ item.price|floatformat:0|intcomma }}
+                                            </span>
+                                            <small class="text-muted fw-light">บาท</small>
+                                        </div>
+                                        <small class="text-muted" style="font-size: 0.75rem;">/ วัน</small>
+                                    </div>
+                                    <button
+                                        class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-medium transition-all text-nowrap">
+                                        ดูรายละเอียด
+                                    </button>
                                 </div>
-                                <span class="btn btn-outline-dark rounded-pill btn-sm px-3 fw-medium">
-                                    ดูรายละเอียด
-                                </span>
                             </div>
                         </div>
                     </a>
                 </div>
                 {% empty %}
+                <!-- Empty State (UI Builder: States) -->
                 <div class="col-12 py-5 text-center">
-                    <div class="text-secondary opacity-25 mb-4"><i class="fas fa-search fa-4x"></i></div>
-                    <h4 class="text-dark fw-bold">ไม่พบอุปกรณ์ที่ค้นหา</h4>
-                    <p class="text-secondary">ลองปรับเปลี่ยนคำค้นหาหรือเลือกหมวดหมู่ใหม่อีกครั้ง</p>
+                    <div class="empty-state-icon mb-4 text-secondary opacity-25">
+                        <i class="fas fa-search fa-5x"></i>
+                    </div>
+                    <h4 class="text-dark fw-bold mb-2">ไม่พบสินค้า</h4>
+                    <p class="text-secondary">ลองปรับเปลี่ยนคำค้นหาหรือตัวกรองหมวดหมู่</p>
                 </div>
                 {% endfor %}
             </div>
@@ -161,12 +213,12 @@
             {% if equipment_list.has_other_pages %}
             <div class="d-flex justify-content-center mt-5">
                 <nav>
-                    <ul class="pagination pagination-clean gap-1">
+                    <ul class="pagination pagination-clean gap-2">
                         {% if equipment_list.has_previous %}
                         <li class="page-item">
-                            <a class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center text-secondary"
-                                style="width: 40px; height: 40px;"
-                                href="?page={{ equipment_list.previous_page_number }}&category={{ current_category }}&q={{ query }}">
+                            <a class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center text-secondary shadow-sm"
+                                style="width: 44px; height: 44px;"
+                                href="?page={{ equipment_list.previous_page_number }}&category={{ current_category }}&q={{ query }}&start_date={{ start_date }}&end_date={{ end_date }}">
                                 <i class="fas fa-chevron-left"></i>
                             </a>
                         </li>
@@ -176,23 +228,24 @@
                         {% if equipment_list.number == i %}
                         <li class="page-item active">
                             <span
-                                class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center bg-primary text-white fw-bold shadow-sm"
-                                style="width: 40px; height: 40px;">{{ i }}</span>
+                                class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center bg-primary text-white fw-bold shadow"
+                                style="width: 44px; height: 44px;">{{ i }}</span>
                         </li>
                         {% else %}
                         <li class="page-item">
                             <a class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center text-secondary hover-bg-light"
-                                style="width: 40px; height: 40px;"
-                                href="?page={{ i }}&category={{ current_category }}&q={{ query }}">{{ i }}</a>
+                                style="width: 44px; height: 44px;"
+                                href="?page={{ i }}&category={{ current_category }}&q={{ query }}&start_date={{ start_date }}&end_date={{ end_date }}">{{
+                                i }}</a>
                         </li>
                         {% endif %}
                         {% endfor %}
 
                         {% if equipment_list.has_next %}
                         <li class="page-item">
-                            <a class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center text-secondary"
-                                style="width: 40px; height: 40px;"
-                                href="?page={{ equipment_list.next_page_number }}&category={{ current_category }}&q={{ query }}">
+                            <a class="page-link border-0 rounded-circle d-flex align-items-center justify-content-center text-secondary shadow-sm"
+                                style="width: 44px; height: 44px;"
+                                href="?page={{ equipment_list.next_page_number }}&category={{ current_category }}&q={{ query }}&start_date={{ start_date }}&end_date={{ end_date }}">
                                 <i class="fas fa-chevron-right"></i>
                             </a>
                         </li>
@@ -207,15 +260,121 @@
 </div>
 
 <style>
-    /* Card Hover Effect */
-    .card:hover {
-        transform: translateY(-5px) !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
-        border-color: var(--primary) !important;
+    /* UI Builder: Polish & Micro-interactions */
+    /* UI Builder: Polish & Micro-interactions */
+    /* UI Builder: Polish & Micro-interactions */
+    .product-card {
+        border: 1px solid #cbd5e1;
+        /* Slate-300: Stronger visible border */
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .pagination-clean .page-link:focus {
-        box-shadow: none;
+    .product-card:hover {
+        border-color: #64748b;
+        /* Slate-500: High contrast on hover */
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .product-card:hover .object-fit-cover {
+        transform: scale(1.03);
+        /* Subtle zoom */
+    }
+
+    .product-card .btn-outline-dark {
+        border-color: #e2e8f0;
+        color: #1e293b;
+    }
+
+    .product-card:hover .btn-outline-dark {
+        background-color: #1e293b;
+        border-color: #1e293b;
+        color: white;
+    }
+
+    .hover-bg-light:hover {
+        background-color: #f1f5f9 !important;
+    }
+
+    .title-grad {
+        background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .tracking-wider {
+        letter-spacing: 0.05em;
+    }
+
+    .transition-all {
+        transition: all 0.2s ease;
     }
 </style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const startDateInput = document.querySelector('input[name="start_date"]');
+        const endDateInput = document.querySelector('input[name="end_date"]');
+        const searchForm = startDateInput.closest('form');
+
+        // Helper: Get today's date in YYYY-MM-DD
+        const getTodayString = () => {
+            const offset = new Date().getTimezoneOffset();
+            const today = new Date(new Date().getTime() - (offset * 60 * 1000));
+            return today.toISOString().split('T')[0];
+        };
+
+        const todayStr = getTodayString();
+
+        // 1. Set Min Date to Today (Prevent past dates)
+        // Only set if not already set or if explicitly needed
+        // If user already requested a search in the past (e.g. from URL), we might respect it or warn.
+        // For new interactions, enforce min date.
+        startDateInput.setAttribute('min', todayStr);
+
+        // Initial check for end date min
+        if (startDateInput.value) {
+            endDateInput.setAttribute('min', startDateInput.value);
+        } else {
+            endDateInput.setAttribute('min', todayStr);
+        }
+
+        // 2. Logic: When Start Date Changes
+        startDateInput.addEventListener('change', function () {
+            const newStartDate = this.value;
+
+            // Update End Date constraints
+            endDateInput.setAttribute('min', newStartDate);
+
+            // If End Date is now invalid (before start date), push it forward
+            if (endDateInput.value && endDateInput.value < newStartDate) {
+                endDateInput.value = newStartDate;
+                // Optional: distinct visual cue
+            }
+        });
+
+        // 3. Logic: When End Date Changes
+        endDateInput.addEventListener('change', function () {
+            // Ensure logic consistent if user manually picks
+            if (startDateInput.value && this.value < startDateInput.value) {
+                alert('วันที่คืนอุปกรณ์ต้องอยู่หลังหรือวันเดียวกับวันที่รับอุปกรณ์');
+                this.value = startDateInput.value;
+            }
+        });
+
+        // 4. Form Submit Protection
+        searchForm.addEventListener('submit', function (e) {
+            if (startDateInput.value && endDateInput.value) {
+                if (endDateInput.value < startDateInput.value) {
+                    e.preventDefault();
+                    alert('วันที่คืนอุปกรณ์ไม่ถูกต้อง (ต้องไม่ก่อนวันรับ)');
+                    endDateInput.focus();
+                }
+            }
+        });
+    });
+</script>
 {% endblock %}

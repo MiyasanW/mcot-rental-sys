@@ -4,113 +4,117 @@
 
 {% block title %}บัญชีผู้ใช้ (My Account) | MCOT Enterprise{% endblock %}
 
-{% block content %}
-/* Corporate Enterprise Theme Override */
-/* Using global variables from base.html instead of defining new ones */
+{% block body_class %}light-theme{% endblock %}
 
-.corp-header {
-background-color: white;
-border-bottom: 1px solid #dee2e6;
-padding: 1.5rem 0;
-margin-bottom: 2rem;
-border-top: 4px solid var(--mcot-purple);
-}
+{% block extra_css %}
+<style>
+    /* Corporate Enterprise Theme Override */
+    /* Using global variables from base.html instead of defining new ones */
 
-body {
-background-color: #f4f6f9;
-}
-
+    .corp-header {
+        background-color: white;
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem 0;
+        margin-bottom: 2rem;
+        border-top: 4px solid var(--mcot-purple);
+    }
 
 
-.corp-card {
-background: white;
-.corp-card {
-background: white;
-border: 1px solid #dee2e6;
-border-radius: 4px;
-/* Minimal rounding */
-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-/* Subtle shadow */
-}
 
-.corp-stat-card {
-border-left: 4px solid var(--mcot-purple);
-}
+    .corp-card {
+        background: white;
 
-.corp-stat-card.warning {
-border-left-color: #ffc107;
-}
+        .corp-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            /* Minimal rounding */
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            /* Subtle shadow */
+        }
 
-.corp-stat-card.success {
-border-left-color: #198754;
-}
+        .corp-stat-card {
+            border-left: 4px solid var(--mcot-purple);
+        }
 
-.table-corp thead th {
-background-color: #f8f9fa;
-.table-corp thead th {
-background-color: #f8f9fa;
-border-bottom: 2px solid #dee2e6;
-font-weight: 600;
-text-transform: uppercase;
-font-size: 0.85rem;
-letter-spacing: 0.5px;
-color: #495057;
-}
+        .corp-stat-card.warning {
+            border-left-color: #ffc107;
+        }
 
-.status-pill {
-display: inline-block;
-padding: 0.25em 0.8em;
-font-size: 0.75rem;
-font-weight: 700;
-line-height: 1;
-text-align: center;
-white-space: nowrap;
-vertical-align: baseline;
-border-radius: 4px;
-/* Boxy */
-}
+        .corp-stat-card.success {
+            border-left-color: #198754;
+        }
 
-.status-pill.approved {
-background-color: #d1e7dd;
-color: #0f5132;
-border: 1px solid #badbcc;
-}
+        .table-corp thead th {
+            background-color: #f8f9fa;
 
-.status-pill.pending {
-background-color: #fff3cd;
-color: #664d03;
-border: 1px solid #ffecb5;
-}
+            .table-corp thead th {
+                background-color: #f8f9fa;
+                border-bottom: 2px solid #dee2e6;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+                color: #495057;
+            }
 
-.status-pill.active {
-background-color: #cfe2ff;
-color: #084298;
-border: 1px solid #b6d4fe;
-}
+            .status-pill {
+                display: inline-block;
+                padding: 0.25em 0.8em;
+                font-size: 0.75rem;
+                font-weight: 700;
+                line-height: 1;
+                text-align: center;
+                white-space: nowrap;
+                vertical-align: baseline;
+                border-radius: 4px;
+                /* Boxy */
+            }
 
-.status-pill.secondary {
-background-color: #e2e3e5;
-color: #41464b;
-border: 1px solid #d3d6d8;
-}
+            .status-pill.approved {
+                background-color: #d1e7dd;
+                color: #0f5132;
+                border: 1px solid #badbcc;
+            }
 
-.btn-corp {
-border-radius: 4px;
-font-weight: 500;
-font-size: 0.875rem;
-transition: all 0.2s;
-}
+            .status-pill.pending {
+                background-color: #fff3cd;
+                color: #664d03;
+                border: 1px solid #ffecb5;
+            }
 
-.breadcrumb-item a {
-color: #6c757d;
-text-decoration: none;
-}
+            .status-pill.active {
+                background-color: #cfe2ff;
+                color: #084298;
+                border: 1px solid #b6d4fe;
+            }
 
-.breadcrumb-item.active {
-color: var(--mcot-purple);
-font-weight: 600;
-}
+            .status-pill.secondary {
+                background-color: #e2e3e5;
+                color: #41464b;
+                border: 1px solid #d3d6d8;
+            }
+
+            .btn-corp {
+                border-radius: 4px;
+                font-weight: 500;
+                font-size: 0.875rem;
+                transition: all 0.2s;
+            }
+
+            .breadcrumb-item a {
+                color: #6c757d;
+                text-decoration: none;
+            }
+
+            .breadcrumb-item.active {
+                color: var(--mcot-purple);
+                font-weight: 600;
+            }
 </style>
+{% endblock %}
+
+{% block content %}
 
 <!-- Corporate Header -->
 <div class="corp-header">

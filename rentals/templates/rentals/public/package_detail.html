@@ -4,106 +4,115 @@
 {% block title %}{{ package.name }} | MCOT Rental{% endblock %}
 
 {% block content %}
-<div class="bg-light min-vh-100 py-5">
-    <div class="container">
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">หน้าหลัก</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'packages' %}" class="text-decoration-none">แพ็คเกจ</a>
-                </li>
-                <li class="breadcrumb-item active" aria-current="page">{{ package.name }}</li>
-            </ol>
-        </nav>
-        <div class="row g-5">
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+<div class="bg-light min-vh-100" style="padding-top: 120px; padding-bottom: 80px;">
+    <div class="container-xl">
+        <!-- Unified Card -->
+        <div class="card border-0 shadow rounded-5 overflow-hidden">
+            <div class="row g-0">
+                <!-- Left: Image (50% width on Desktop) -->
+                <div class="col-lg-6 bg-light position-relative" style="min-height: 500px;">
                     {% if package.image %}
-                    <img src="{{ package.image.url }}" class="img-fluid w-100 object-fit-cover"
-                        style="max-height: 500px;" alt="{{ package.name }}">
+                    <img src="{{ package.image.url }}"
+                        class="w-100 h-100 object-fit-cover position-absolute top-0 start-0" alt="{{ package.name }}">
                     {% else %}
-                    <div class="bg-secondary d-flex align-items-center justify-content-center text-white"
-                        style="height: 400px;">
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
                         <div class="text-center">
-                            <i class="fas fa-cubes fa-5x mb-3 opacity-50"></i>
+                            <i class="fas fa-cubes fa-5x mb-3 opacity-25"></i>
                             <p class="mb-0">ไม่มีรูปภาพ</p>
                         </div>
                     </div>
                     {% endif %}
+
+                    <!-- Back Button overlay -->
+                    <a href="{% url 'packages' %}"
+                        class="position-absolute top-0 start-0 m-4 btn btn-light rounded-circle shadow-sm"
+                        style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="h-100 d-flex flex-column">
-                    <h1 class="fw-bold text-dark mb-2">{{ package.name }}</h1>
+
+                <!-- Right: Details -->
+                <div class="col-lg-6 bg-white p-5 d-flex flex-column justify-content-center">
                     <div class="mb-4">
                         {% if package.is_highlight %}
-                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 shadow-sm"><i
-                                class="fas fa-star me-1"></i> แพ็คเกจขายดี</span>
+                        <span class="text-primary fw-bold text-uppercase letter-spacing-2 small mb-2 d-block">
+                            <i class="fas fa-star me-1"></i> Best Value
+                        </span>
+                        {% else %}
+                        <span class="text-muted fw-bold text-uppercase letter-spacing-2 small mb-2 d-block">
+                            Package Detail
+                        </span>
                         {% endif %}
+
+                        <h1 class="display-5 fw-bold text-dark mb-3">{{ package.name }}</h1>
+                        <p class="text-secondary fs-5 fw-light lh-base mb-4">
+                            {% if package.description %}
+                            {{ package.description|linebreaksbr }}
+                            {% else %}
+                            {{ package.short_description|default:"ชุดอุปกรณ์ครบครันสำหรับงานโปรดักชั่นคุณภาพสูง" }}
+                            {% endif %}
+                        </p>
                     </div>
-                    <h2 class="display-5 fw-bold text-primary mb-4">{{ package.price|intcomma }} THB</h2>
-                    <div class="mb-4">
-                        <h5 class="fw-bold mb-3">รายละเอียดแพ็คเกจ</h5>
-                        <p class="text-muted leading-relaxed">{% if package.short_description %}{{
-                            package.short_description }}{% else %}ไม่มีรายละเอียดเพิ่มเติม{% endif %}</p>
-                        {% if package.description %}
-                        <div class="mt-3 text-muted">{{ package.description|linebreaks }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="card bg-white border-0 shadow-sm rounded-4 mb-4">
-                        <div class="card-body p-4">
-                            <h6 class="fw-bold mb-3"><i class="fas fa-list-ul me-2 text-primary"></i>รายการอุปกรณ์ในชุด
-                            </h6>
-                            <ul class="list-group list-group-flush">
-                                {% for item in package.items.all %}
-                                <li data-product-id="{{ item.product.id }}"
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 py-2">
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-3 text-center"
-                                            style="width: 40px; height: 40px;">
-                                            <i class="{{ item.product.get_icon_class }} text-muted"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 text-dark">{{ item.product.name }}</h6>
-                                            <small class="text-muted">{{ item.product.get_category_display }}</small>
-                                        </div>
+
+                    <!-- Item List (Grid) -->
+                    <div class="mb-5">
+                        <div class="row g-3">
+                            {% for item in package.items.all %}
+                            <div class="col-md-6" data-product-id="{{ item.product.id }}">
+                                <div class="d-flex align-items-start">
+                                    <div class="mt-1 me-3 text-primary bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center"
+                                        style="width: 24px; height: 24px; flex-shrink: 0;">
+                                        <i class="fas fa-check small"></i>
                                     </div>
-                                    <span class="badge bg-primary rounded-pill px-3">x{{ item.quantity }}</span>
-                                </li>
-                                {% endfor %}
-                            </ul>
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">{{ item.quantity }}x {{ item.product.name }}
+                                        </h6>
+                                        <small class="text-muted">{{ item.product.get_category_display }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
-                    <div class="mt-auto">
-                        <form action="{% url 'cart_add_package' package.id %}" method="post">
+
+                    <hr class="border-secondary opacity-10 mb-4">
+
+                    <!-- Pricing & Booking -->
+                    <div>
+                        <p class="text-muted small mb-1">ราคาเหมาต่อวัน</p>
+                        <div class="d-flex align-items-baseline mb-4">
+                            <span class="display-4 fw-bold text-primary me-2">฿{{ package.price|floatformat:0|intcomma
+                                }}</span>
+                            <!-- <span class="text-muted">THB</span> -->
+                        </div>
+
+                        <form action="{% url 'cart_add_package' package.id %}" method="post"
+                            class="bg-light p-4 rounded-4">
                             {% csrf_token %}
-                            <div class="row g-3 mb-4">
-                                <div class="col-4">
-                                    <label class="form-label small fw-bold text-muted">จำนวนชุด</label>
-                                    <input type="number" name="quantity" class="form-control" value="1" min="1"
-                                        required>
-                                </div>
-                                <div class="col-4">
-                                    <label class="form-label small fw-bold text-muted">วันที่รับของ</label>
-                                    <input type="date" name="start_date" class="form-control"
+                            <input type="hidden" name="quantity" value="1">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold text-muted">รับของ</label>
+                                    <input type="date" name="start_date" class="form-control border-0 bg-white"
                                         value="{{ initial_start_date }}" required>
                                 </div>
-                                <div class="col-4">
-                                    <label class="form-label small fw-bold text-muted">วันที่คืนของ</label>
-                                    <input type="date" name="end_date" class="form-control"
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold text-muted">คืนของ</label>
+                                    <input type="date" name="end_date" class="form-control border-0 bg-white"
                                         value="{{ initial_end_date }}" required>
                                 </div>
                             </div>
-                            <div class="d-grid gap-2">
-                                <button type="button" id="btn-check-availability"
-                                    class="btn btn-outline-primary btn-lg rounded-pill shadow-sm py-3 fw-bold"><i
-                                        class="fas fa-search me-2"></i>เช็คสถานะว่าง</button>
-                                <button type="submit" id="btn-add-to-cart" disabled
-                                    class="btn btn-primary btn-lg rounded-pill shadow-sm py-3 fw-bold"><i
-                                        class="fas fa-cart-plus me-2"></i>จองแพ็คเกจนี้</button>
-                                <a href="{% url 'packages' %}"
-                                    class="btn btn-outline-secondary rounded-pill py-2 fw-medium"><i
-                                        class="fas fa-arrow-left me-2"></i>ดูแพ็คเกจอื่น</a>
-                            </div>
+
+                            <button type="button" id="btn-check-availability"
+                                class="btn btn-outline-primary w-100 rounded-pill py-2 mb-2 fw-bold">
+                                <i class="fas fa-search me-2"></i> เช็คสถานะว่าง
+                            </button>
+
+                            <button type="submit" id="btn-add-to-cart" disabled
+                                class="btn btn-dark w-100 rounded-pill py-3 fw-bold fs-5 shadow-sm transition-all">
+                                จองแพ็คเกจนี้ <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -111,53 +120,82 @@
         </div>
     </div>
 </div>
+
 <style>
-    .leading-relaxed {
-        line-height: 1.6
+    .letter-spacing-2 {
+        letter-spacing: 2px;
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    .transition-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
     }
 </style>
+
 <script>
     document.getElementById('btn-check-availability').addEventListener('click', function () {
         var s = document.querySelector('input[name="start_date"]').value;
         var e = document.querySelector('input[name="end_date"]').value;
-        var q = document.querySelector('input[name="quantity"]').value; // Get Quantity
+        var q = 1; // Default to 1 for package
         var p = "{{ package.id }}";
         var b = this;
 
         if (!s || !e) { alert("กรุณาระบุวันรับและคืนอุปกรณ์ก่อนตรวจสอบ"); return; }
-        if (!q || q < 1) { alert("กรุณาระบุจำนวนที่ถูกต้อง"); return; }
 
         b.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>กำลังตรวจสอบ...'; b.disabled = true;
-        document.querySelectorAll('.item-status-badge').forEach(function (x) { x.remove(); });
+
+        // Reset status icons
+        document.querySelectorAll('.status-icon-check').forEach(el => el.className = 'fas fa-check small');
+        document.querySelectorAll('.status-bg-check').forEach(el => {
+            el.classList.remove('bg-success', 'bg-danger', 'text-white');
+            el.classList.add('bg-primary', 'bg-opacity-10', 'text-primary');
+        });
 
         // Pass quantity to API
         fetch('/rentals/api/check/package/' + p + '/?start_date=' + s + '&end_date=' + e + '&quantity=' + q)
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                b.innerHTML = '<i class="fas fa-search me-2"></i>เช็คสถานะว่าง'; b.disabled = false;
+                b.innerHTML = '<i class="fas fa-check me-2"></i>ตรวจสอบแล้ว'; b.disabled = false;
+
                 if (d.error) { alert(d.error); return; }
+
+                // Update UI based on item availability
                 d.items.forEach(function (i) {
-                    var row = document.querySelector('li[data-product-id="' + i.product_id + '"]');
-                    if (row) {
-                        var badge = document.createElement('span');
-                        badge.className = 'badge item-status-badge ms-2 ' + (i.is_available ? 'bg-success' : 'bg-danger');
-                        badge.innerHTML = i.is_available ? '<i class="fas fa-check"></i> ว่าง' : '<i class="fas fa-times"></i> ไม่ว่าง';
-                        var existing = row.querySelector('.badge.bg-primary');
-                        row.insertBefore(badge, existing);
+                    var col = document.querySelector('div[data-product-id="' + i.product_id + '"]');
+                    if (col) {
+                        var iconContainer = col.querySelector('.rounded-circle');
+                        var icon = col.querySelector('i');
+
+                        iconContainer.classList.remove('bg-primary', 'bg-opacity-10', 'text-primary');
+                        if (i.is_available) {
+                            iconContainer.classList.add('bg-success', 'text-white');
+                            icon.className = 'fas fa-check small';
+                        } else {
+                            iconContainer.classList.add('bg-danger', 'text-white');
+                            icon.className = 'fas fa-times small';
+                        }
                     }
                 });
+
                 var c = document.getElementById('btn-add-to-cart');
                 if (d.available) {
                     c.disabled = false;
-                    c.classList.remove('btn-secondary');
-                    c.classList.add('btn-primary');
+                    c.innerHTML = 'จองแพ็คเกจนี้ <i class="fas fa-arrow-right ms-2"></i>';
                 } else {
                     c.disabled = true;
-                    c.classList.remove('btn-primary');
-                    c.classList.add('btn-secondary');
-                    alert("มีบางรายการไม่พอสำหรับจำนวนที่คุณเลือก กรุณาลดจำนวนหรือเปลี่ยนช่วงเวลา");
+                    c.innerHTML = 'ไม่ว่างในช่วงเวลานี้';
+                    alert("มีบางรายการไม่พอสำหรับช่วงเวลาที่คุณเลือก");
                 }
-            }).catch(function (err) { console.error(err); b.innerHTML = '<i class="fas fa-search me-2"></i>เช็คสถานะว่าง'; b.disabled = false; alert("เกิดข้อผิดพลาดในการตรวจสอบ"); });
+            }).catch(function (err) {
+                console.error(err);
+                b.innerHTML = '<i class="fas fa-search me-2"></i> เช็คสถานะว่าง';
+                b.disabled = false;
+                alert("เกิดข้อผิดพลาดในการตรวจสอบ");
+            });
     });
 </script>
 {% endblock %}
